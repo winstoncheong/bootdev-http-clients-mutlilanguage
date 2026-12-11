@@ -50,7 +50,8 @@ npm run dev       # Astro dev server with HMR
   then, each diff shows a lightweight plain-`<pre>` fallback. Each rendered
   diff also gets a small toolbar — split/unified view, wrap/scroll, and
   expand/collapse all context — which re-renders it with new Pierre options
-  via `FileDiff.setOptions()` + `rerender()`.
+  via `FileDiff.setOptions()` + `rerender()`. The toolbar uses shadcn/ui
+  Button/ToggleGroup styling (design-token CSS port) with Lucide icons.
 - Python Chapters 1–6 were completed interactively before this report
   existed, so their diffs are reconstructed from the Boot.dev starter files
   by applying the required fix (verified against each lesson's tests /

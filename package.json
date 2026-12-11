@@ -14,6 +14,7 @@
   "dependencies": {
     "@pierre/diffs": "^1.7.3",
     "astro": "^7.5.1",
+    "lucide": "^1.90.0",
     "vite": "^8.4.2"
   },
   "private": true

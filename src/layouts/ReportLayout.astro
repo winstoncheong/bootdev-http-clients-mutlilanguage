@@ -25,6 +25,16 @@ const { title } = Astro.props;
 <p class="layout-footer">Generated from the chapter runs in the browser (Firefox via browse). Diffs rendered with Pierre Diffs (@pierre/diffs 1.7.3, unified style, dark theme).</p>
 </main>
 <script>
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Columns2,
+  MoveHorizontal,
+  Rows2,
+  TextWrap,
+  createElement,
+} from "lucide";
+
 // Lazy Pierre rendering: tokenize/render each diff only when it approaches
 // the viewport (one per animation frame), and download Pierre + diffs.json
 // only on pages that actually contain diffs.
@@ -67,39 +77,86 @@ if (containers.length > 0) {
           const viewer = new FileDiff(fullOptions());
           const fileContainer = document.createElement(DIFFS_TAG_NAME);
 
+          const makeButton = (action, icon, label, title) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-ghost btn-sm toggle";
+            btn.dataset.action = action;
+            btn.dataset.state = "off";
+            btn.setAttribute("aria-pressed", "false");
+            btn.title = title;
+            btn.appendChild(createElement(icon));
+            const text = document.createElement("span");
+            text.textContent = label;
+            btn.appendChild(text);
+            return btn;
+          };
+          const setPressed = (btn, on) => {
+            btn.setAttribute("aria-pressed", String(on));
+            btn.dataset.state = on ? "on" : "off";
+          };
+          const setButtonIcon = (btn, icon, label) => {
+            btn.querySelector("svg")?.replaceWith(createElement(icon));
+            const text = btn.querySelector("span");
+            if (text) text.textContent = label;
+          };
+
           const toolbar = document.createElement("div");
           toolbar.className = "diff-toolbar";
-          toolbar.innerHTML =
-            '<button type="button" data-action="split" aria-pressed="false">Split view</button>' +
-            '<button type="button" data-action="wrap" aria-pressed="false">Scroll horizontally</button>' +
-            '<button type="button" data-action="expand" aria-pressed="false">Expand all context</button>';
-          const [splitBtn, wrapBtn, expandBtn] = toolbar.querySelectorAll("button");
+          const segment = document.createElement("div");
+          segment.className = "toggle-group";
+          segment.dataset.variant = "outline";
+          segment.setAttribute("role", "group");
+          segment.setAttribute("aria-label", "Diff layout");
+          const unifiedBtn = makeButton(
+            "unified",
+            Rows2,
+            "Unified",
+            "Stacked (unified) view",
+          );
+          const splitBtn = makeButton(
+            "split",
+            Columns2,
+            "Split",
+            "Side-by-side (split) view",
+          );
+          segment.append(unifiedBtn, splitBtn);
+          const wrapBtn = makeButton(
+            "wrap",
+            MoveHorizontal,
+            "Scroll",
+            "Allow horizontal scrolling instead of wrapping",
+          );
+          const expandBtn = makeButton(
+            "expand",
+            ChevronsUpDown,
+            "Expand context",
+            "Show all unchanged lines around changes",
+          );
+          toolbar.append(segment, wrapBtn, expandBtn);
+
           const syncButtons = () => {
-            splitBtn.textContent =
-              state.diffStyle === "split" ? "Unified view" : "Split view";
-            splitBtn.setAttribute(
-              "aria-pressed",
-              String(state.diffStyle === "split"),
+            setPressed(unifiedBtn, state.diffStyle === "unified");
+            setPressed(splitBtn, state.diffStyle === "split");
+            const wrapping = state.overflow === "wrap";
+            setButtonIcon(
+              wrapBtn,
+              wrapping ? MoveHorizontal : TextWrap,
+              wrapping ? "Scroll" : "Wrap",
             );
-            wrapBtn.textContent =
-              state.overflow === "wrap" ? "Scroll horizontally" : "Wrap lines";
-            wrapBtn.setAttribute(
-              "aria-pressed",
-              String(state.overflow === "scroll"),
+            setPressed(wrapBtn, !wrapping);
+            setButtonIcon(
+              expandBtn,
+              state.expandUnchanged ? ChevronsDownUp : ChevronsUpDown,
+              state.expandUnchanged ? "Collapse" : "Expand context",
             );
-            expandBtn.textContent = state.expandUnchanged
-              ? "Collapse context"
-              : "Expand all context";
-            expandBtn.setAttribute(
-              "aria-pressed",
-              String(state.expandUnchanged),
-            );
+            setPressed(expandBtn, state.expandUnchanged);
           };
           toolbar.addEventListener("click", (event) => {
-            const action = event.target?.dataset?.action;
-            if (action === "split") {
-              state.diffStyle =
-                state.diffStyle === "split" ? "unified" : "split";
+            const action = event.target?.closest("button")?.dataset?.action;
+            if (action === "unified" || action === "split") {
+              if (state.diffStyle === action) return;
+              state.diffStyle = action;
             } else if (action === "wrap") {
               state.overflow = state.overflow === "wrap" ? "scroll" : "wrap";
             } else if (action === "expand") {
