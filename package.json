@@ -1,0 +1,20 @@
+{
+  "name": "bootdev-http-clients-mutlilanguage",
+  "version": "1.0.0",
+  "description": "Notes and per-lesson Pierre diff reports for Boot.dev Learn HTTP Clients in Python, Go, and TypeScript",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@pierre/diffs": "^1.7.3",
+    "astro": "^7.5.1",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}

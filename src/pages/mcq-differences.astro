@@ -1,0 +1,25 @@
+---
+import ReportLayout from '../layouts/ReportLayout.astro';
+---
+<ReportLayout title="HTTP Clients — Course Reports (Python · Go · TypeScript)">
+<h2 id="mcq-differences">Comparison — MCQ differences between the three courses</h2>
+<p>Analyzed by pulling every <code>type_choice</code> lesson's questions/answers/correct answers from the public API for all three courses (27 distinct choice-lesson titles). <strong>15 are byte-identical in all three versions</strong> — mostly shared-core quizzes from Why HTTP?, DNS, URIs, Headers, Methods, Paths, and HTTPS.</p>
+<p>The remaining 12 differ only trivially — capitalization, punctuation, or one-word phrasing — with <strong>the same correct answers</strong>:</p>
+<ul>
+<li><strong>Further Dissecting a URL</strong> — Go capitalizes “Pieces” differently and adds quotes around URLs; answers identical (False / True / False).</li>
+<li><strong>JSON Review</strong> — Go: “JSON can only be used by JavaScript programs” vs Py/TS “…by TypeScript/JavaScript programs”; same answers (False / comma / Format for communicating and storing data).</li>
+<li><strong>Requests and Responses Quiz</strong> — Go: “Does the example code <em>act as</em> a client or a server?” vs “<em>run on</em> a client or a server?” elsewhere; answers Client / Server in all.</li>
+<li><strong>Using the Browser's Developer Tools</strong> — Go adds a trailing period to Q1; answers True / 200 everywhere.</li>
+<li><strong>Why Use HTTP Methods?</strong> — Python capitalizes CRUD; answers By convention / PUT everywhere.</li>
+<li><strong>XML</strong> — Go quotes the URLs; answers JSON / More everywhere.</li>
+<li><strong>Why Use XML?</strong> — Go Q1 asks “Which do I (the author of this course) prefer, generally speaking?” vs “Which should you prefer to use?” elsewhere; both answer JSON, Q2 Both.</li>
+<li><strong>PATCH vs. PUT</strong> — same two questions and answers everywhere (PUT, PATCH / entire resources, part of a resource); Go titles it “Patch vs. PUT”.</li>
+</ul>
+<p><strong>Genuinely unique quizzes (exist in only one version):</strong></p>
+<ul>
+<li><strong>Python only:</strong> <em>Why Do We Want Async Code?</em> (Synchronous / Asynchronous / only be used for performance reasons) and <em>Why Are Coroutines Useful?</em> (CPU-bound math benefits least; an HTTP request is I/O) — part of Python's unique Async chapter.</li>
+<li><strong>Go + TypeScript only:</strong> <em>Bugs vs. Errors</em> — identical in both (Bugs / False / False); Python has no Errors chapter, so no equivalent.</li>
+<li>Go's cURL chapter and TypeScript's Runtime Validation chapter contain no multiple-choice lessons (CLI lessons and an interview-chat lesson respectively).</li>
+</ul>
+<p><strong>Bottom line:</strong> the MCQ content is effectively the same course three times — shared quizzes transfer verbatim (modulo wording nits), and the only real additions are Python's two Async quizzes.</p>
+</ReportLayout>

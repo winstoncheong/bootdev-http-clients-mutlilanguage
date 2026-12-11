@@ -1,0 +1,240 @@
+---
+import ReportLayout from '../layouts/ReportLayout.astro';
+---
+<ReportLayout title="HTTP Clients — Course Reports (Python · Go · TypeScript)">
+<h1>Learn HTTP Clients in Python</h1>
+<p class="sub">Coding-lesson report for all 27 coding lessons (Chapters 1–9) · Chapters 7–9 diffs are from the original browser runs; Chapters 1–6 were completed interactively before this report existed, so their diffs are reconstructed from the Boot.dev starter files by applying the required fix (verified against each lesson's tests / expected output where runnable locally) · whole course PASS (52/52)</p>
+<nav class="chapter-nav"><a href="#py-ch1">Ch 1 · Why HTTP?</a><a href="#py-ch2">Ch 2 · DNS</a><a href="#py-ch3">Ch 3 · URIs</a><a href="#py-ch4">Ch 4 · Async</a><a href="#py-ch5">Ch 5 · Headers</a><a href="#py-ch6">Ch 6 · JSON</a><a href="#py-ch7">Ch 7 · Methods</a><a href="#py-ch8">Ch 8 · Paths</a><a href="#py-ch9">Ch 9 · HTTPS</a></nav>
+<h2 id="py-ch1">Chapter 1 — Why HTTP? (Python)</h2>
+<p>Three one-line fixes introduce <code>pyfetch</code>: pass fetched data to the logger, pass the real URL constant, and await the coroutine.</p>
+<h2>L1 — Communicating on the Web</h2>
+<p><strong>Exercise:</strong> pass the fetched issues to the provided logger: call <code>log_issues(issues)</code> with the list returned by <code>get_issue_data()</code>.</p>
+<div class="pierre-diff" data-key="py1l1" data-file="main.py"><pre><span class="ctx">    issues = await get_issue_data()</span>
+<span class="del">-    log_issues()</span>
+<span class="add">+    log_issues(issues)</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: 10 issue titles logged from the live API · Submit: PASS</p>
+<h2>L4 — HTTP URLs</h2>
+<p><strong>Exercise:</strong> the bogus <code>test_url</code> (<code>http://why.wont.it.fetch</code>) fails — pass the provided <code>issue_url</code> constant to <code>get_data</code> instead.</p>
+<div class="pierre-diff" data-key="py1l4" data-file="main.py"><pre><span class="ctx"></span>
+<span class="del">-    issues = await get_data(test_url)</span>
+<span class="add">+    issues = await get_data(issue_url)</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: 10 issue titles logged · Submit: PASS</p>
+<h2>L7 — Pyfetch</h2>
+<p><strong>Exercise:</strong> the bug: <code>pyfetch</code> returns a coroutine, so <code>.json()</code> is called on a coroutine instead of the Response — add the missing <code>await</code> before <code>pyfetch</code>.</p>
+<div class="pierre-diff" data-key="py1l7" data-file="main.py"><pre><span class="ctx"></span>
+<span class="del">-    response = pyfetch(url, method="GET", headers=headers)</span>
+<span class="add">+    response = await pyfetch(url, method="GET", headers=headers)</span>
+<span class="ctx">    response_data = await response.json()</span></pre></div>
+<p class="result">Run: 10 issue titles logged · Submit: PASS</p>
+<h2 id="py-ch2">Chapter 2 — DNS (Python)</h2>
+<p>DNS basics: read an IP out of Cloudflare's DNS-over-HTTPS response, extract a hostname with <code>urlparse</code>, and fix the API subdomain.</p>
+<h2>L1 — Web Addresses</h2>
+<p><strong>Exercise:</strong> Cloudflare DNS-over-HTTPS: stop printing the whole response object and return the first answer's IP (<code>Answer[0].data</code>) from <code>fetch_ip_address</code>.</p>
+<div class="pierre-diff" data-key="py2l1" data-file="main.py"><pre><span class="ctx"></span>
+<span class="del">-    print(resp_object)</span>
+<span class="del">-    return None</span>
+<span class="add">+    return resp_object["Answer"][0]["data"]</span></pre></div>
+<p class="result">Tests: <code>one.one.one.one</code> → 1.1.1.1 or 1.0.0.1 · Submit: PASS</p>
+<h2>L3 — DNS</h2>
+<p><strong>Exercise:</strong> implement <code>get_domain_name_from_url</code> by parsing with <code>urlparse</code> and returning its <code>hostname</code>.</p>
+<div class="pierre-diff" data-key="py2l3" data-file="main.py"><pre><span class="ctx">def get_domain_name_from_url(url: str) -&gt; str | None:</span>
+<span class="del">-    pass</span>
+<span class="add">+    return urlparse(url).hostname</span></pre></div>
+<p class="result">Tests: boot.dev / www.google.com / example.com hostnames extracted · Submit: PASS</p>
+<h2>L5 — Subdomains</h2>
+<p><strong>Exercise:</strong> the API lives on the <code>api</code> subdomain — fix <code>bootdev_api_domain</code> from <code>boot.dev</code> to <code>api.boot.dev</code>.</p>
+<div class="pierre-diff" data-key="py2l5" data-file="main.py"><pre><span class="del">-bootdev_api_domain = "boot.dev"</span>
+<span class="add">+bootdev_api_domain = "api.boot.dev"</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: 10 issue titles logged · Submit: PASS</p>
+<h2 id="py-ch3">Chapter 3 — URIs (Python)</h2>
+<p>URL anatomy: return every <code>urlparse</code> component as a dict, build a <code>mailto:</code> link, and point the URL at the projects resource.</p>
+<h2>L2 — Sections of a URL</h2>
+<p><strong>Exercise:</strong> complete <code>parse_url</code>: return a dict with protocol (scheme), username, password, hostname, port, pathname (path), search (query) and hash (fragment) from <code>urlparse</code>, using <code>""</code> for any component that is <code>None</code>.</p>
+<div class="pierre-diff" data-key="py3l2" data-file="main.py"><pre><span class="ctx">    parsed = urlparse(url_string)</span>
+<span class="del">-    # ?</span>
+<span class="add">+    return &#123;</span>
+<span class="add">+        "protocol": parsed.scheme or "",</span>
+<span class="add">+        "username": parsed.username or "",</span>
+<span class="add">+        "password": parsed.password or "",</span>
+<span class="add">+        "hostname": parsed.hostname or "",</span>
+<span class="add">+        "port": parsed.port or "",</span>
+<span class="add">+        "pathname": parsed.path or "",</span>
+<span class="add">+        "search": parsed.query or "",</span>
+<span class="add">+        "hash": parsed.fragment or "",</span>
+<span class="add">+    &#125;</span></pre></div>
+<p class="result">Tests: all-parts / partial-parts / empty-url cases · Submit: PASS</p>
+<h2>L4 — The Protocol</h2>
+<p><strong>Exercise:</strong> implement <code>get_mailto_link_for_email</code> returning a <code>mailto:</code> URL for the given email address.</p>
+<div class="pierre-diff" data-key="py3l4" data-file="main.py"><pre><span class="ctx">def get_mailto_link_for_email(email: str) -&gt; str:</span>
+<span class="del">-    pass</span>
+<span class="add">+    return f"mailto:&#123;email&#125;"</span></pre></div>
+<p class="result">Tests: mailto links for the three case emails · Submit: PASS</p>
+<h2>L6 — URL Paths</h2>
+<p><strong>Exercise:</strong> point the module-level <code>url</code> at the projects resource (<code>/learn-http/projects</code> instead of <code>/learn-http/users</code>) so the project logging driver works.</p>
+<div class="pierre-diff" data-key="py3l6" data-file="main.py"><pre><span class="del">-url = "https://api.boot.dev/v1/courses_rest_api/learn-http/users"</span>
+<span class="add">+url = "https://api.boot.dev/v1/courses_rest_api/learn-http/projects"</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: 10 projects logged with completion flags · Submit: PASS</p>
+<h2 id="py-ch4">Chapter 4 — Async (Python)</h2>
+<p>Python-only chapter: <code>asyncio</code> ordering, writing and awaiting coroutines — material the Go and TypeScript versions don't need in this form (see the comparison page).</p>
+<h2>L1 — Synchronous vs. Asynchronous</h2>
+<p><strong>Exercise:</strong> set the four wait durations so the concurrent <code>announce</code> tasks print in order: repo creation (0.1s), CI setup (0.2s), board config (0.3s), project setup complete (0.4s) — shortest sleep finishes first under <code>asyncio.gather</code>. (Any strictly increasing values in that order satisfy the assignment; these are the reconstructed values.)</p>
+<div class="pierre-diff" data-key="py4l1" data-file="main.py"><pre><span class="ctx"></span>
+<span class="del">-project_complete_wait = 0</span>
+<span class="del">-ci_wait = 0</span>
+<span class="del">-repo_creation_wait = 0</span>
+<span class="del">-board_config_wait = 0</span>
+<span class="add">+project_complete_wait = 0.4</span>
+<span class="add">+ci_wait = 0.2</span>
+<span class="add">+repo_creation_wait = 0.1</span>
+<span class="add">+board_config_wait = 0.3</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: Starting… → repo → CI → boards → setup complete · Submit: PASS</p>
+<h2>L3 — Coroutines &amp; the Event Loop</h2>
+<p><strong>Exercise:</strong> implement the <code>update_task_status</code> coroutine per the three rules: In Progress + completed → “has been completed successfully”; In Progress + not completed → “is still in progress and cannot be completed”; otherwise → “status updated to …”.</p>
+<div class="pierre-diff" data-key="py4l3" data-file="main.py"><pre><span class="ctx">) -&gt; str:</span>
+<span class="del">-    pass</span>
+<span class="add">+    if current_status == "In Progress":</span>
+<span class="add">+        if is_completed:</span>
+<span class="add">+            return f"Task &#123;task_id&#125; has been completed successfully."</span>
+<span class="add">+        return f"Task &#123;task_id&#125; is still in progress and cannot be completed."</span>
+<span class="add">+    return f"Task &#123;task_id&#125; status updated to &#123;current_status&#125;."</span></pre></div>
+<p class="result">Tests: all 4 cases (2 run + 2 submit) produce the exact messages · Submit: PASS</p>
+<h2>L5 — Using Coroutines</h2>
+<p><strong>Exercise:</strong> call <code>update_task_status("T123", "In Progress", True)</code>, <code>await</code> the returned coroutine and store the result in <code>message</code> for the provided print.</p>
+<div class="pierre-diff" data-key="py4l5" data-file="main.py"><pre><span class="ctx">async def main() -&gt; None:</span>
+<span class="del">-    # ?</span>
+<span class="add">+    message = await update_task_status("T123", "In Progress", True)</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: “Task T123 has been completed successfully.” · Submit: PASS</p>
+<h2>L6 — Creating Coroutines</h2>
+<p><strong>Exercise:</strong> fix the error: <code>get_issue_data</code> uses <code>await</code> internally, so it must be declared <code>async def</code> (callers already await it).</p>
+<div class="pierre-diff" data-key="py4l6" data-file="main.py"><pre><span class="ctx"></span>
+<span class="del">-def get_issue_data() -&gt; list[Issue]:</span>
+<span class="add">+async def get_issue_data() -&gt; list[Issue]:</span>
+<span class="ctx">    response = await pyfetch(</span></pre></div>
+<p class="result">Run: 10 issue titles logged · Submit: PASS</p>
+<h2 id="py-ch5">Chapter 5 — Headers (Python)</h2>
+<p>Reading <code>Content-Type</code> from a headers dict, and the classic wrong-API-key bug (the same bug appears in all three <a href="/go/#go-ch5">Go</a> and <a href="/typescript/#ts-ch5">TypeScript</a> reports).</p>
+<h2>L1 — What Are HTTP Headers?</h2>
+<p><strong>Exercise:</strong> implement <code>get_content_type</code>: return the <code>Content-Type</code> header from the response's headers dict via <code>.get()</code>, defaulting to <code>""</code> when missing.</p>
+<div class="pierre-diff" data-key="py5l1" data-file="main.py"><pre><span class="ctx">def get_content_type(resp: HeaderResponse) -&gt; str:</span>
+<span class="del">-    pass</span>
+<span class="add">+    return resp.headers.get("Content-Type", "")</span></pre></div>
+<p class="result">Tests: json / html / missing→empty / xml cases · Submit: PASS</p>
+<h2>L3 — Why Are Headers Useful?</h2>
+<p><strong>Exercise:</strong> the PUT used a freshly generated API key, i.e. a different “account” than the GETs — reuse the original <code>generated_api_key</code> for all three requests (and drop the extra <code>generate_key()</code> call).</p>
+<div class="pierre-diff" data-key="py5l3" data-file="main.py"><pre><span class="ctx"></span>
+<span class="del">-    new_generated_api_key = generate_key()</span>
+<span class="del">-    await put_project(new_generated_api_key, url, new_project_data)</span>
+<span class="add">+    await put_project(generated_api_key, url, new_project_data)</span>
+<span class="ctx">    print("Project updated!")</span></pre></div>
+<p class="result">Run: Product Roadmap 2024/7 → updated to 2025/1, seen by the final GET · Submit: PASS</p>
+<h2 id="py-ch6">Chapter 6 — JSON (Python)</h2>
+<p>JSON text vs objects: return <code>response.json()</code>, send <code>json.dumps(...)</code> as the body, and parse strings with <code>json.loads</code> in try/except.</p>
+<h2>L1 — JSON Syntax</h2>
+<p><strong>Exercise:</strong> finish <code>get_projects</code>: after the fetch, return the parsed JSON body (<code>await response.json()</code>) — a Python list of project dicts, not JSON text.</p>
+<div class="pierre-diff" data-key="py6l1" data-file="main.py"><pre><span class="ctx">    )</span>
+<span class="del">-    # ?</span>
+<span class="add">+    return await response.json()</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: “Got some projects from the server.” + 10 projects with assignees · Submit: PASS</p>
+<h2>L3 — Sending JSON</h2>
+<p><strong>Exercise:</strong> <code>pyfetch</code>'s body must be a string — pass <code>json.dumps(project_obj)</code> instead of the raw dict in <code>update_project_by_id</code> (PUT).</p>
+<div class="pierre-diff" data-key="py6l3" data-file="main.py"><pre><span class="ctx">        headers=get_headers(),</span>
+<span class="del">-        body=project_obj,</span>
+<span class="add">+        body=json.dumps(project_obj),</span>
+<span class="ctx">    )</span></pre></div>
+<p class="result">Run: project fetched (completed: false) → marked complete → re-fetched (completed: true) · Submit: PASS</p>
+<h2>L4 — Parsing JSON</h2>
+<p><strong>Exercise:</strong> implement <code>parse_project</code>: <code>json.loads</code> inside try/except; on success call <code>print_project_obj</code>, on any exception print <code>invalid json string</code> (the third driver case is malformed on purpose).</p>
+<div class="pierre-diff" data-key="py6l4" data-file="main.py"><pre><span class="ctx">def parse_project(project_string: str) -&gt; None:</span>
+<span class="del">-    pass</span>
+<span class="add">+    try:</span>
+<span class="add">+        parsed = json.loads(project_string)</span>
+<span class="add">+        print_project_obj(parsed)</span>
+<span class="add">+    except Exception:</span>
+<span class="add">+        print("invalid json string")</span>
+<span class="ctx"></span></pre></div>
+<p class="result">Run: two projects printed, third case → “invalid json string” · Submit: PASS</p>
+<h2 id="py-ch7">Chapter 7 — Methods (Python)</h2>
+<h2>L1 — HTTP Methods - GET</h2>
+<p><strong>Exercise:</strong> write <code>get_users(url, api_key)</code> from scratch: pyfetch GET with the <code>X-API-Key</code> header, return the parsed JSON list of users.</p>
+<div class="pierre-diff" data-key="l1"><pre><span class="ctx">async def get_users(url: str, api_key: str) -> list[User]:</span>
+<span class="del">-    pass</span>
+<span class="add">+    response = await pyfetch(url, method="GET", headers=&#123;"X-API-Key": api_key&#125;)</span>
+<span class="add">+    return await response.json()</span></pre></div>
+<p class="result">Run: all 10 users listed · Submit: PASS</p>
+
+<h2>L3 — POST Requests</h2>
+<p><strong>Exercise:</strong> write <code>create_user(api_key, url, data)</code>: POST with <code>X-API-Key</code> and <code>Content-Type: application/json</code> headers, body = <code>json.dumps(data)</code>, return response JSON. Driver creates “Dan” and re-lists users.</p>
+<div class="pierre-diff" data-key="l3"><pre><span class="ctx">async def create_user(api_key: str, url: str, data: User) -> User:</span>
+<span class="del">-    pass</span>
+<span class="add">+    response = await pyfetch(url, method="POST", headers=&#123;...&#125;, body=json.dumps(data))</span>
+<span class="add">+    return await response.json()</span></pre></div>
+<p class="result">Run: Dan created (server id returned) and present in second listing · Submit: PASS</p>
+
+<h2>L5 — Status Code Property</h2>
+<p><strong>Exercise:</strong> finish <code>get_user_code</code> by returning the response's <code>.status</code>. Driver probes a bogus user id (404) and a valid one (200).</p>
+<div class="pierre-diff" data-key="l5"><pre><span class="ctx">    )</span>
+<span class="del">-    # ?</span>
+<span class="add">+    return response.status</span></pre></div>
+<p class="result">Run: <code>invalid-id … 404</code>, valid id <code>… 200</code> · Submit: PASS</p>
+
+<h2>L6 — PUT</h2>
+<p><strong>Exercise:</strong> implement both halves of a read-modify-write — <code>get_user_by_id</code> (GET) and <code>update_user</code> (PUT with JSON body) — each with <code>X-API-Key</code> + <code>Content-Type</code> headers, returning <code>await response.json()</code>. Driver turns Tim into “Dan, Junior Developer”.</p>
+<div class="pierre-diff" data-key="l6"><pre><span class="ctx">async def update_user(...):</span>
+<span class="del">-    pass</span>
+<span class="add">+    response = await pyfetch(full_url, method="PUT", ..., body=json.dumps(data))</span>
+<span class="add">+    return await response.json()</span>
+<span class="ctx">async def get_user_by_id(...):</span>
+<span class="del">-    pass</span>
+<span class="add">+    response = await pyfetch(full_url, method="GET", ...)</span>
+<span class="add">+    return await response.json()</span></pre></div>
+<p class="result">Run: Tim → Dan / Junior Developer / 2 · Submit: PASS</p>
+
+<h2>L8 — Delete</h2>
+<p><strong>Exercise:</strong> implement <code>delete_user</code>: send a DELETE pyfetch to <code>full_url</code> with only the <code>X-API-Key</code> header (no body, no return). Driver lists users, deletes Lane, lists again.</p>
+<div class="pierre-diff" data-key="l8"><pre><span class="ctx">async def delete_user(base_url: str, user_id: str, api_key: str) -> None:</span>
+<span class="ctx">    full_url = f"&#123;base_url&#125;/&#123;user_id&#125;"</span>
+<span class="del">-    pass</span>
+<span class="add">+    await pyfetch(full_url, method="DELETE", headers=&#123;"X-API-Key": api_key&#125;)</span></pre></div>
+<p class="result">Run: second listing starts with Allan (Lane deleted) · Submit: PASS</p>
+<h2 id="py-ch8">Chapter 8 — Paths (Python)</h2>
+
+<h2>L1 — URL Paths</h2>
+<p><strong>Exercise:</strong> fix <code>get_resources(path)</code> so <code>full_url</code> is the base URL <code>https://api.boot.dev</code> concatenated with the given path. Driver fetches projects, issues, and users through it.</p>
+<div class="pierre-diff" data-key="ch8l1"><pre><span class="ctx">async def get_resources(path: str) -> list[Project | Issue | User]:</span>
+<span class="del">-    full_url = "https://api.boot.dev"</span>
+<span class="add">+    full_url = f"https://api.boot.dev&#123;path&#125;"</span></pre></div>
+<p class="result">Run: Projects/Issues/Users all listed · Submit: PASS</p>
+
+<h2>L3 — URL Query Parameters</h2>
+<p><strong>Exercise:</strong> update <code>get_users</code>' <code>full_url</code> with a <code>sort</code> query parameter so users come back sorted by <code>experience</code> (ascending).</p>
+<div class="pierre-diff" data-key="ch8l3"><pre><span class="ctx">async def get_users(url: str, api_key: str) -> list[User]:</span>
+<span class="del">-    full_url = url</span>
+<span class="add">+    full_url = f"&#123;url&#125;?sort=experience"</span></pre></div>
+<p class="result">Run: users sorted by experience 1→14 · Submit: PASS</p>
+
+<h2>L5 — Multiple Query Parameters</h2>
+<p><strong>Exercise:</strong> complete <code>fetch_tasks(base_url, availability)</code>: append <code>sort=estimate</code> plus a <code>limit</code> derived from availability (Low=1, Medium=3, High=5) to the issues URL.</p>
+<div class="pierre-diff" data-key="ch8l5"><pre><span class="ctx">async def fetch_tasks(base_url: str, availability: str) -> list[Issue]:</span>
+<span class="del">-    # ?</span>
+<span class="ctx">
+</span>
+<span class="del">-    full_url = f"&#123;base_url&#125;"</span>
+<span class="add">+    limits = &#123;"Low": 1, "Medium": 3, "High": 5&#125;</span>
+<span class="add">+    limit = limits[availability]</span>
+<span class="add">+    full_url = f"&#123;base_url&#125;?sort=estimate&amp;limit=&#123;limit&#125;"</span></pre></div>
+<p class="result">Run: 1 / 3 / 5 lowest-estimate issues per availability · Submit: PASS</p>
+<h2 id="py-ch9">Chapter 9 — HTTPS (Python)</h2>
+
+<h2>L1 — HTTPS</h2>
+<p><strong>Exercise:</strong> the <code>safe_fetch</code> guard rejects non-HTTPS URLs, but the module-level <code>url</code> is <code>http://…</code> — fix the scheme to <code>https://</code> so the user fetch succeeds.</p>
+<div class="pierre-diff" data-key="ch9l1"><pre><span class="del">-url = "http://api.boot.dev/v1/courses_rest_api/learn-http/users"</span>
+<span class="add">+url = "https://api.boot.dev/v1/courses_rest_api/learn-http/users"</span></pre></div>
+<p class="result">Run: Tim logged via HTTPS · Submit: PASS — Python course complete (52/52)</p>
+</ReportLayout>

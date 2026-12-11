@@ -1,0 +1,89 @@
+---
+import ReportLayout from '../layouts/ReportLayout.astro';
+---
+<ReportLayout title="HTTP Clients — Coding Exercises Compared (Python · Go · TypeScript)">
+<h1>Coding exercises compared — Python vs Go vs TypeScript</h1>
+<p class="sub">Coding lessons (type_code / type_code_tests) aligned by concept and lesson title across the three courses — not by chapter number,
+because chapter order differs. Python has 27 coding lessons, Go 26 coding lessons plus a 5-lesson cURL CLI chapter, TypeScript 28 coding
+lessons. Quizzes are covered separately on the <a href="/mcq-differences/">MCQ differences</a> page.</p>
+
+<h2>Verdicts at a glance</h2>
+<table>
+<tr><th>Topic</th><th>Python</th><th>Go</th><th>TypeScript</th><th>Verdict</th></tr>
+<tr><td>Communicating on the Web</td><td>1·L1</td><td>1·L1</td><td>1·L1</td><td><span class="tag tag-mech">Same goal, different mechanics</span></td></tr>
+<tr><td>HTTP URLs (pass the real URL)</td><td>1·L4</td><td>1·L4</td><td>1·L4</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>First fetch lesson</td><td>1·L7 Pyfetch</td><td>1·L7 net/http</td><td>1·L7 Fetch API</td><td><span class="tag tag-mech">Same goal, different mechanics</span></td></tr>
+<tr><td>Web Addresses (DNS-over-HTTPS)</td><td>2·L1 tests</td><td>3·L1 tests</td><td>2·L1 tests</td><td><span class="tag tag-mech">Same goal, different mechanics</span></td></tr>
+<tr><td>DNS hostname extraction</td><td>2·L3 tests</td><td>3·L3 tests</td><td>2·L3 tests</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>Subdomains (api subdomain)</td><td>2·L5</td><td>3·L5</td><td>2·L5</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>Sections of a URL</td><td>3·L2 tests</td><td>4·L2 tests</td><td>3·L2</td><td><span class="tag tag-diff">Meaningfully different</span></td></tr>
+<tr><td>The Protocol (mailto link)</td><td>3·L4 tests</td><td>4·L4 tests</td><td>3·L4 tests</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>URL Paths (URI chapter)</td><td>3·L6</td><td>4·L6</td><td>3·L6</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>Headers: getContentType</td><td>5·L1 tests</td><td>5·L1 tests</td><td>5·L1 tests</td><td><span class="tag tag-mech">Same goal, different mechanics</span></td></tr>
+<tr><td>Headers: the API-key bug</td><td>5·L3</td><td>5·L3</td><td>5·L3</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>JSON syntax</td><td>6·L1</td><td>2·L1 tests</td><td>6·L1</td><td><span class="tag tag-diff">Meaningfully different</span></td></tr>
+<tr><td>Sending JSON</td><td>6·L3</td><td>2·L5 tests (generic marshal)</td><td>6·L3</td><td><span class="tag tag-diff">Meaningfully different</span></td></tr>
+<tr><td>Parsing JSON</td><td>6·L4</td><td>2·L2 + 2·L4 tests</td><td>6·L4</td><td><span class="tag tag-diff">Meaningfully different</span></td></tr>
+<tr><td>Methods sequence (GET, POST, status, PUT, DELETE)</td><td>7·L1,3,5,6,8</td><td>6·L1,3,5,6,8</td><td>7·L1,3,5,6,8</td><td><span class="tag tag-mech">Same sequence, different mechanics</span></td></tr>
+<tr><td>Paths &amp; query parameters</td><td>8·L1,3,5</td><td>7·L1,3,5 tests</td><td>8·L1,3,5</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>HTTPS scheme fix</td><td>9·L1</td><td>8·L1</td><td>9·L1</td><td><span class="tag tag-same">Same</span></td></tr>
+<tr><td>Async / error handling model</td><td>4·L1,3,5,6 (Async chapter)</td><td>9·L1 tests (returned errors)</td><td>4·L1,4·L3 (try/catch)</td><td><span class="tag tag-diff">Meaningfully different</span></td></tr>
+<tr><td>Runtime validation</td><td>—</td><td>—</td><td>10·L1–L3 + interview</td><td><span class="tag tag-unique">TypeScript only</span></td></tr>
+<tr><td>Extra Go lessons (dynamic maps, cURL CLI)</td><td>—</td><td>2·L8 map lesson; Ch10 cURL ×5 CLI</td><td>—</td><td><span class="tag tag-unique">Go only</span></td></tr>
+</table>
+<p class="sub">Legend: <span class="tag tag-same">Same</span> = same exercise and fix, only syntax differs ·
+<span class="tag tag-mech">Same goal, different mechanics</span> = same concept, but each language's library changes what you actually write ·
+<span class="tag tag-diff">Meaningfully different</span> = the output contract or lesson focus differs substantially ·
+<span class="tag tag-unique">Only in one course</span> = no counterpart.</p>
+
+<h2>Basically the same exercises</h2>
+<ul>
+<li><strong>HTTP URLs</strong> (all Ch1·L4): swap the bogus test URL for the provided real-URL constant. Identical one-line fix in all three; only variable names differ (<code>issue_url</code>, <code>issueURL</code>).</li>
+<li><strong>DNS hostname + Subdomains</strong>: extract the hostname from a URL (<code>urlparse(url).hostname</code> / <code>url.Parse</code> + <code>Hostname()</code> / <code>new URL(url).hostname</code>) and change <code>boot.dev</code> to <code>api.boot.dev</code>. Same one-liners, same tests.</li>
+<li><strong>The Protocol</strong>: return a <code>mailto:</code> link for an email — identical string-building exercise, identical test cases.</li>
+<li><strong>URL Paths</strong> (URI chapter): repoint the URL at the <code>/learn-http/projects</code> resource. Go starts from <code>…/issues</code> instead of <code>…/users</code>, but the target and fix are the same.</li>
+<li><strong>“Why Are Headers Useful?”</strong>: the exact same story bug in all three replay reports — the PUT goes out under a freshly generated API key (a different “account”), so the final GET shows the old data. Fix: reuse the original key for all three requests.</li>
+<li><strong>Paths &amp; query parameters</strong> (the whole Paths chapter): concatenate base + path, append <code>?sort=experience</code>, and map availability Low/Medium/High to limits 1/3/5 with <code>?sort=estimate&amp;limit=N</code>. Same drivers, same expected output.</li>
+<li><strong>HTTPS</strong>: change <code>http://</code> to <code>https://</code> so the course's scheme guard accepts the URL. Only the guard's name and where the URL lives differ (<code>safe_fetch</code> guard + module <code>url</code> in Python, <code>errIfNotHTTPS</code> + <code>const.go</code> in Go, <code>safeFetch</code> + module <code>url</code> in TypeScript).</li>
+<li><strong>The Methods arc as a sequence</strong>: GET users → POST create → return status code (404 bogus / 200 valid) → PUT read-modify-write → DELETE, in that order in all three courses (Python Ch7, Go Ch6, TypeScript Ch7), driven by the same Jello endpoints.</li>
+</ul>
+
+<h2>Same goal, different language mechanics</h2>
+<ul>
+<li><strong>Communicating on the Web (Ch1·L1)</strong>: all three fetch issues and “do something” with them, but the contract differs — Python/TS pass the parsed list to a provided logger (<code>log_issues(issues)</code>), while Go converts raw <code>[]byte</code> to a string and prints the unformatted JSON text.</li>
+<li><strong>First fetch</strong>: Python and TypeScript are the same bug (missing <code>await</code> on <code>pyfetch</code>/<code>fetch</code> before calling <code>.json()</code>). Go's version is a different fix entirely: the helper returns the whole <code>http.Response</code> instead of the body, so you add <code>io.ReadAll(res.Body)</code> and return <code>[]byte</code>.</li>
+<li><strong>Web Addresses</strong>: same Cloudflare lookup, same “return any one IP” goal. Python/TS dig <code>Answer[0].data</code> out of an untyped response object; Go unmarshals into the provided typed <code>DNSResponse</code> struct and returns the first answer's <code>Data</code> (or an error when there are no answers).</li>
+<li><strong>getContentType missing-header semantics</strong>: identical tests, three idioms — Python <code>resp.headers.get("Content-Type", "")</code> (dict default), Go <code>res.Header.Get(...)</code> (returns <code>""</code> when absent), TypeScript <code>resp.headers.get(...) ?? ""</code> (<code>Headers.get</code> returns <code>null</code>, so a nullish fallback is the lesson).</li>
+<li><strong>Methods mechanics</strong>: the shape is the same, the writing is not. Go builds requests explicitly (<code>http.NewRequest</code>, <code>bytes.NewBuffer</code>, <code>json.Marshal</code>, <code>Header().Set</code>, decode the response, return errors everywhere); Python/TS make one <code>pyfetch</code>/<code>fetch</code> call with a headers dict/object, <code>json.dumps</code>/<code>JSON.stringify</code> body, and <code>await response.json()</code>. Two behavioral differences hide inside: Go's from-scratch GET needs no API key (<code>http.Get</code> on a public endpoint) where Python/TS send <code>X-API-Key</code> from the first lesson; and Go's DELETE must check the status code and return an error on non-2xx, while Python/TS DELETE is fire-and-forget (no body, no return, status ignored).</li>
+<li><strong>JSON sending/parsing (Python vs TypeScript only)</strong>: <code>json.dumps</code> ↔ <code>JSON.stringify</code> for the PUT body, and <code>json.loads</code> ↔ <code>JSON.parse</code> in try/catch with an “invalid json string” fallback — the same pair of lessons with the names swapped.</li>
+</ul>
+
+<h2>Meaningfully different exercises</h2>
+
+<h3>Sections of a URL — three different output contracts</h3>
+<p>The same URL anatomy, demonstrated three ways. Python <strong>returns a dict</strong> of all eight parts (<code>protocol</code>, <code>username</code>, <code>password</code>, <code>hostname</code>, <code>port</code>, <code>pathname</code>, <code>search</code>, <code>hash</code>), with <code>""</code> for missing parts — a typed-dict return value checked by unit tests. Go <strong>returns a <code>ParsedURL</code> struct</strong> with the same fields (port as string, nil-user guard for username/password, zero struct on parse error) — also test-checked. TypeScript <strong>prints labeled lines and returns nothing</strong>: the exercise is logging each <code>URL</code> property manually (protocol with its colon, search with its <code>?</code>, hash with its <code>#</code>), graded by console output, because <code>URL</code> properties aren't enumerable. Return-value-vs-printout is a real contract difference, not just syntax.</p>
+
+<h3>The JSON chapters are different lessons</h3>
+<p>Python and TypeScript share a 3-lesson JSON chapter (Ch6 in both): “JSON Syntax” is really “<code>response.json()</code> returns a parsed object, not JSON text”; “Sending JSON” is <code>dumps</code>/<code>stringify</code> the PUT body; “Parsing JSON” is <code>loads</code>/<code>JSON.parse</code> a local string in try/catch. Go's JSON chapter (Ch2 — right after Why HTTP?, before DNS) has <strong>five</strong> coding lessons and teaches <code>encoding/json</code> as a typed system: writing valid JSON <em>text</em> literals that tests unmarshal and compare (field types must match exactly); stream-decoding with <code>json.NewDecoder(res.Body).Decode(&amp;items)</code> returning nil+error on failure; <code>io.ReadAll</code> + <code>json.Unmarshal</code> (including renaming <code>getIssueData</code> to <code>getIssues</code>); a <strong>generic</strong> <code>marshalAll</code> function over any item type returning a slice of byte slices, short-circuiting on the first marshal error; and decoding into <code>[]map[string]any</code> for untyped/dynamic access with sorted key-value logging. None of the Go marshal-generic or dynamic-map lessons exist in Python/TypeScript, and the two dynamic languages never write JSON text by hand — parsing <em>is</em> producing native objects for them.</p>
+
+<h3>Async and errors: same slot in the syllabus, different subject</h3>
+<p>The chapter after URIs is Async in Python, Errors in TypeScript, and (in Go) Headers — because each language needs a different prerequisite before the HTTP lessons make sense. <strong>Python's Async chapter</strong> (4 coding lessons) teaches <code>asyncio.sleep</code> ordering under <code>gather</code>, writing coroutines (<code>update_task_status</code> rules), awaiting a coroutine call, and fixing <code>def</code> → <code>async def</code> — necessary because <code>pyfetch</code> is coroutine-based from Ch1 onward. <strong>TypeScript's Errors chapter</strong> (2 coding lessons) teaches exception handling: one try/catch around synchronous throwing calls (log only <code>error.message</code>), then try/catch around an async fetch with a friendly fallback message when the server is down. <strong>Go's Errors chapter</strong> arrives near the end (Ch9, 1 coding lesson) and teaches the Go idiom instead: <code>fetchData</code> returns <code>(int, error)</code> — <code>0</code> + <code>"network error: %v"</code> on transport failure, status code + <code>"non-OK HTTP status: %s"</code> on non-200, status code + <code>nil</code> on success. Python has no dedicated errors chapter (error handling appears inline: <code>raise_for_status()</code> in a starter, try/except around <code>json.loads</code>); Go and TypeScript have no async-model chapter. Same syllabus slot, three different lessons.</p>
+
+<h2>Only in one course</h2>
+<ul>
+<li><strong>Python — the Async chapter</strong> (Ch4, 4 coding lessons: sleep ordering, coroutine rules, awaiting, <code>async def</code>). No counterpart in Go (synchronous <code>net/http</code>) or TypeScript (async/await is used from Ch1 without a primer chapter; its Ch4 is Errors instead).</li>
+<li><strong>Go — the cURL CLI chapter</strong> (Ch10, 5 CLI lessons): install curl, GET an endpoint into a file, POST a user with curl, install jq, extract fields with jq. Command-line tooling only exists in the Go course. Go also uniquely gets the generic-<code>marshalAll</code> and <code>map[string]any</code> dynamic-decode lessons inside its JSON chapter.</li>
+<li><strong>TypeScript — Runtime Validation</strong> (Ch10, 3 coding lessons + an interview chat): hand-written <code>validateIssue</code> checks, a Zod schema, then <code>z.infer</code> for the type plus <code>schema.parse</code> on a real API response (unknown keys like <code>estimate</code> stripped). Go's typed <code>Decode</code>/<code>Unmarshal</code> into structs is the closest analogue — decoding <em>is</em> shape-checking there — and Python's <code>TypedDict</code> annotations check nothing at runtime, which is exactly the runtime-type-erasure point the TS interview lesson makes. TypeScript is also the only version with an interview-chat lesson.</li>
+</ul>
+
+<h2>Chapter order differs; the spine doesn't</h2>
+<table>
+<tr><th>Course</th><th>Chapter order</th></tr>
+<tr><td>Python (9 ch)</td><td>Why HTTP? → DNS → URIs → <strong>Async</strong> → Headers → JSON → Methods → Paths → HTTPS</td></tr>
+<tr><td>Go (10 ch)</td><td>Why HTTP? → <strong>JSON</strong> → DNS → URIs → Headers → Methods → Paths → HTTPS → <strong>Errors</strong> → <strong>cURL</strong></td></tr>
+<tr><td>TypeScript (10 ch)</td><td>Why HTTP? → DNS → URIs → <strong>Errors</strong> → Headers → JSON → Methods → Paths → HTTPS → <strong>Runtime Validation</strong></td></tr>
+</table>
+<p>All three share the same spine — Why HTTP? → DNS → URIs → Headers → Methods → Paths → HTTPS — in the same relative order. Each course inserts its language-specific material around it: Python inserts Async after URIs; TypeScript inserts Errors after URIs and Runtime Validation at the end; Go moves JSON up front (its typed decode machinery is needed early), pushes Errors to Ch9, and finishes with the cURL tooling chapter. That is why the same exercise sits in different chapters: e.g. “Web Addresses” is Ch2 in Python/TypeScript but Ch3 in Go, and “Sections of a URL” is Ch3 in Python/TypeScript but Ch4 in Go.</p>
+
+<p>Per-lesson detail: <a href="/python/">Python report</a> · <a href="/go/">Go report</a> · <a href="/typescript/">TypeScript report</a> · <a href="/mcq-differences/">MCQ differences</a></p>
+</ReportLayout>

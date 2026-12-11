@@ -1,0 +1,15 @@
+---
+import ReportLayout from '../layouts/ReportLayout.astro';
+---
+<ReportLayout title="HTTP Clients — Course Reports (Python · Go · TypeScript)">
+<h1>HTTP Clients — Course Reports</h1>
+<p class="sub">Coding-lesson reports for all three language versions of Boot.dev's Learn HTTP Clients course — Python (52/52), Go (55/55), and TypeScript (53/53), each finished with per-lesson diffs rendered by Pierre Diffs.</p>
+<div class="cards">
+  <a class="card" href="/python/"><h3>Python</h3><p>Chapters 1–9 report · pyfetch/asyncio lessons · 27 diffs</p></a>
+  <a class="card" href="/go/"><h3>Go</h3><p>Chapters 1–10 report · net/http lessons incl. cURL CLI chapter · 26 diffs</p></a>
+  <a class="card" href="/typescript/"><h3>TypeScript</h3><p>Chapters 1–10 report · fetch API lessons incl. Runtime Validation (Zod) · 28 diffs</p></a>
+  <a class="card" href="/comparison/"><h3>Coding comparison</h3><p>Which coding exercises are basically the same across languages, which differ meaningfully, and which exist in only one version</p></a>
+  <a class="card" href="/mcq-differences/"><h3>MCQ differences</h3><p>How the quizzes compare across the three versions: mostly identical, with a few unique additions</p></a>
+</div>
+<p>Use the header navigation to jump between courses, and the chapter pills at the top of each course page to jump between chapters. Python Chapters 1–6 were completed interactively before this report existed, so their diffs are reconstructed from the Boot.dev starter files (verified against each lesson's tests / expected output); Chapters 7–9 come from the original browser runs.</p>
+</ReportLayout>

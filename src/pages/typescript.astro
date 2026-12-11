@@ -1,0 +1,251 @@
+---
+import ReportLayout from '../layouts/ReportLayout.astro';
+---
+<ReportLayout title="HTTP Clients — Course Reports (Python · Go · TypeScript)">
+<nav class="chapter-nav"><a href="#ts-ch1">Ch 1 · Why HTTP?</a><a href="#ts-ch2">Ch 2 · DNS</a><a href="#ts-ch3">Ch 3 · URIs</a><a href="#ts-ch4">Ch 4 · Errors</a><a href="#ts-ch5">Ch 5 · Headers</a><a href="#ts-ch6">Ch 6 · JSON</a><a href="#ts-ch7">Ch 7 · Methods</a><a href="#ts-ch8">Ch 8 · Paths</a><a href="#ts-ch9">Ch 9 · HTTPS</a><a href="#ts-ch10">Ch 10 · Runtime Validation</a></nav>
+<h2 id="ts-ch1">Chapter 1 — Why HTTP? (TypeScript)</h2>
+<p>Quizzes (L2 HTTP Requests and Responses, L3 HTTP Powers Websites, L5 Using URLs in HTTP, L6 Requests and Responses Quiz, L8 Web Clients, L9 Web Servers) confirmed/answered correctly in the browser.</p>
+
+<h2>TS L1 — Communicating on the Web</h2>
+<p><strong>Exercise:</strong> call the provided <code>logIssues</code> with the <code>issues</code> returned from <code>getIssueData()</code> (starter calls it with no argument).</p>
+<div class="pierre-diff" data-key="ts1l1" data-file="main.ts"><pre><span class="del">-logIssues();</span>
+<span class="add">+logIssues(issues);</span></pre></div>
+<p class="result">Run: all 10 issue titles · Submit: PASS</p>
+
+<h2>TS L4 — HTTP URLs</h2>
+<p><strong>Exercise:</strong> the generic <code>getData&lt;T&gt;(url)</code> is called with the bogus <code>testURL</code> — switch the call to the provided <code>issueURL</code> constant.</p>
+<div class="pierre-diff" data-key="ts1l4" data-file="main.ts"><pre><span class="del">-const issues = await getData&lt;Issue[]&gt;(testURL);</span>
+<span class="add">+const issues = await getData&lt;Issue[]&gt;(issueURL);</span></pre></div>
+<p class="result">Run: all 10 issue titles · Submit: PASS</p>
+
+<h2>TS L7 — JavaScript's Fetch API</h2>
+<p><strong>Exercise:</strong> <code>fetch</code> returns a pending Promise — add the missing <code>await</code> so <code>.json()</code> is called on the actual Response.</p>
+<div class="pierre-diff" data-key="ts1l7" data-file="main.ts"><pre><span class="del">-const response = fetch(url, settings);</span>
+<span class="add">+const response = await fetch(url, settings);</span></pre></div>
+<p class="result">Run: all 10 issue titles · Submit: PASS</p>
+<h2 id="ts-ch2">Chapter 2 — DNS (TypeScript)</h2>
+<p>Quizzes (L2 Web Addresses Quiz, L4 What Is the Domain Name System?) answered correctly in the browser.</p>
+
+<h2>TS L1 — Web Addresses</h2>
+<p><strong>Exercise:</strong> <code>fetchIPAddress</code> prints the whole Cloudflare DNS-over-HTTPS response and returns null — return the first Answer's IP (<code>respObject.Answer[0].data</code>) instead, print removed.</p>
+<div class="pierre-diff" data-key="ts2l1" data-file="main.ts"><pre><span class="del">-  console.log(respObject);</span>
+<span class="del">-  return null;</span>
+<span class="add">+  return respObject.Answer[0].data;</span></pre></div>
+<p class="result">Submit: PASS (one.one.one.one → 1.1.1.1)</p>
+
+<h2>TS L3 — DNS</h2>
+<p><strong>Exercise:</strong> implement <code>getDomainNameFromURL</code> returning <code>new URL(url).hostname</code>.</p>
+<div class="pierre-diff" data-key="ts2l3" data-file="main.ts"><pre><span class="ctx">function getDomainNameFromURL(url: string): string &#123;</span>
+<span class="del">-  // ?</span>
+<span class="add">+  return new URL(url).hostname;</span></pre></div>
+<p class="result">Submit: PASS (5 passed incl. subdomain/github submit cases)</p>
+
+<h2>TS L5 — Subdomains</h2>
+<p><strong>Exercise:</strong> fix <code>bootdevAPIDomain</code> from <code>boot.dev</code> to the <code>api</code> subdomain <code>api.boot.dev</code>.</p>
+<div class="pierre-diff" data-key="ts2l5" data-file="main.ts"><pre><span class="del">-const bootdevAPIDomain = "boot.dev";</span>
+<span class="add">+const bootdevAPIDomain = "api.boot.dev";</span></pre></div>
+<p class="result">Run: all 10 issue titles · Submit: PASS (successCount: 2)</p>
+<h2 id="ts-ch3">Chapter 3 — URIs (TypeScript)</h2>
+<p>Quizzes (L1 Uniform Resource Identifiers, L3 Further Dissecting a URL, L5 URL Ports, L7 Query Parameters) answered correctly in the browser.</p>
+
+<h2>TS L2 — Sections of a URL</h2>
+<p><strong>Exercise:</strong> implement <code>printURLParts</code>: parse with <code>new URL()</code> and log each of protocol/username/password/hostname/port/pathname/search/hash manually (URL properties aren't enumerable).</p>
+<div class="pierre-diff" data-key="ts3l2" data-file="main.ts"><pre><span class="ctx">  const urlObj = new URL(urlString);</span>
+<span class="del">-  // ?</span>
+<span class="add">+  console.log(`protocol: $&#123;urlObj.protocol&#125;`);</span>
+<span class="add">+  console.log(`username: $&#123;urlObj.username&#125;`);</span>
+<span class="add">+  console.log(`password: $&#123;urlObj.password&#125;`);</span>
+<span class="add">+  console.log(`hostname: $&#123;urlObj.hostname&#125;`);</span>
+<span class="add">+  console.log(`port: $&#123;urlObj.port&#125;`);</span>
+<span class="add">+  console.log(`pathname: $&#123;urlObj.pathname&#125;`);</span>
+<span class="add">+  console.log(`search: $&#123;urlObj.search&#125;`);</span>
+<span class="add">+  console.log(`hash: $&#123;urlObj.hash&#125;`);</span></pre></div>
+<p class="result">Run: all 8 parts printed exactly · Submit: PASS</p>
+
+<h2>TS L4 — The Protocol</h2>
+<p><strong>Exercise:</strong> implement <code>getMailtoLinkForEmail</code> returning a template-literal <code>mailto:</code> link.</p>
+<div class="pierre-diff" data-key="ts3l4" data-file="main.ts"><pre><span class="ctx">function getMailtoLinkForEmail(email: string): string &#123;</span>
+<span class="del">-  // ?</span>
+<span class="add">+  return `mailto:$&#123;email&#125;`;</span></pre></div>
+<p class="result">Submit: PASS (3 passed)</p>
+
+<h2>TS L6 — URL Paths</h2>
+<p><strong>Exercise:</strong> point the <code>url</code> constant at the projects path (<code>…/learn-http/projects</code> instead of <code>…/users</code>).</p>
+<div class="pierre-diff" data-key="ts3l6" data-file="main.ts"><pre><span class="del">-const url = "https://api.boot.dev/v1/courses_rest_api/learn-http/users";</span>
+<span class="add">+const url = "https://api.boot.dev/v1/courses_rest_api/learn-http/projects";</span></pre></div>
+<p class="result">Run: 10 projects listed · Submit: PASS</p>
+<h2 id="ts-ch4">Chapter 4 — Errors (TypeScript)</h2>
+<p>Quiz (L2 Bugs vs. Errors) answered correctly in the browser.</p>
+
+<h2>TS L1 — Error Handling in TypeScript</h2>
+<p><strong>Exercise:</strong> wrap all three <code>printUserExperience</code> calls in a single try/catch; the catch logs only the error's <code>message</code> (level 200 throws, ending the try block).</p>
+<div class="pierre-diff" data-key="ts4l1" data-file="main.ts"><pre><span class="del">-printUserExperience(4);</span>
+<span class="add">+try &#123;
++  printUserExperience(4);
++  printUserExperience(10);
++  printUserExperience(200);
++&#125; catch (error) &#123;
++  console.log(error instanceof Error ? error.message : String(error));
++&#125;</span></pre></div>
+<p class="result">Run: 4 yrs, 10 yrs, then bare error message · Submit: PASS</p>
+
+<h2>TS L3 — Async/Await Makes Error Handling Easier</h2>
+<p><strong>Exercise:</strong> wrap the leaderboard fetch in try/catch; on failure (server down) log the friendly fallback message instead of crashing.</p>
+<div class="pierre-diff" data-key="ts4l3" data-file="main.ts"><pre><span class="del">-const leaderboard = await fetchLeaderBoard();</span>
+<span class="del">-console.log(leaderboard);</span>
+<span class="add">+try &#123;
++  const leaderboard = await fetchLeaderBoard();
++  console.log(leaderboard);
++&#125; catch &#123;
++  console.log("Our servers are down, but we will be up and running soon");
++&#125;</span></pre></div>
+<p class="result">Run: fallback message printed · Submit: PASS (successCount: 1)</p>
+<h2 id="ts-ch5">Chapter 5 — Headers (TypeScript)</h2>
+<p>Quizzes (L2 Using the Browser's Developer Tools, L4 Network Tab Practice) answered correctly in the browser.</p>
+
+<h2>TS L1 — What Are HTTP Headers?</h2>
+<p><strong>Exercise:</strong> implement <code>getContentType(resp)</code>: return <code>resp.headers.get("Content-Type") ?? ""</code> (Headers.get returns null when missing).</p>
+<div class="pierre-diff" data-key="ts5l1" data-file="main.ts"><pre><span class="ctx">function getContentType(resp: Response): string &#123;</span>
+<span class="del">-  // ?</span>
+<span class="add">+  return resp.headers.get("Content-Type") ?? "";</span></pre></div>
+<p class="result">Submit: PASS (4 passed incl. missing-header → "")</p>
+
+<h2>TS L3 — Why Are Headers Useful?</h2>
+<p><strong>Exercise:</strong> the final GET uses a freshly generated API key, so it reads a different “account” than the PUT updated. Reuse <code>generatedApiKey</code> in the last <code>getProjectResponse</code> call (drop <code>newGeneratedApiKey</code>).</p>
+<div class="pierre-diff" data-key="ts5l3" data-file="main.ts"><pre><span class="ctx">console.log("Project updated!");</span>
+<span class="del">-const newGeneratedApiKey = generateKey();</span>
+<span class="del">-const newProject = await getProjectResponse(newGeneratedApiKey, url);</span>
+<span class="add">+const newProject = await getProjectResponse(generatedApiKey, url);</span></pre></div>
+<p class="result">Run: Roadmap 2024/7 → 2025/1 · Submit: PASS</p>
+<h2 id="ts-ch6">Chapter 6 — JSON (TypeScript)</h2>
+<p>Quizzes (L2 JSON Review, L5 XML, L6 Why Use XML?) answered correctly in the browser.</p>
+
+<h2>TS L1 — JSON Syntax</h2>
+<p><strong>Exercise:</strong> finish <code>getProjects()</code>: after the fetch, parse/return the JSON body (<code>return response.json()</code> — a JS object, not JSON text).</p>
+<div class="pierre-diff" data-key="ts6l1" data-file="main.ts"><pre><span class="ctx">  &#125;);</span>
+<span class="del">-  // ?</span>
+<span class="add">+  return response.json();</span></pre></div>
+<p class="result">Run: all 10 projects listed · Submit: PASS</p>
+
+<h2>TS L3 — Sending JSON</h2>
+<p><strong>Exercise:</strong> <code>fetch</code>'s body must be a <code>BodyInit</code> (string) — pass <code>JSON.stringify(projectObj)</code> instead of the raw object in the PUT.</p>
+<div class="pierre-diff" data-key="ts6l3" data-file="main.ts"><pre><span class="ctx">    headers: getHeaders(),</span>
+<span class="del">-    body: projectObj,</span>
+<span class="add">+    body: JSON.stringify(projectObj),</span></pre></div>
+<p class="result">Run: completed false → true · Submit: PASS</p>
+
+<h2>TS L4 — Parsing JSON</h2>
+<p><strong>Exercise:</strong> implement <code>parseProject</code> with try/catch around <code>JSON.parse</code>: success → <code>printProjectObj</code>, throw → log <code>invalid json string</code> (third driver case is malformed on purpose).</p>
+<div class="pierre-diff" data-key="ts6l4" data-file="main.ts"><pre><span class="ctx">function parseProject(projectString: string): void &#123;</span>
+<span class="del">-  // ?</span>
+<span class="add">+  try &#123;</span>
+<span class="add">+    printProjectObj(JSON.parse(projectString));</span>
+<span class="add">+  &#125; catch &#123;</span>
+<span class="add">+    console.log("invalid json string");</span>
+<span class="add">+  &#125;</span></pre></div>
+<p class="result">Run: two projects printed, third → invalid json string · Submit: PASS</p>
+<h2 id="ts-ch7">Chapter 7 — Methods (TypeScript)</h2>
+<p>Quizzes (L2 Why Use HTTP Methods?, L4 Status Codes, L7 PATCH vs. PUT) answered correctly in the browser.</p>
+
+<h2>TS L1 — HTTP Methods - GET</h2>
+<p><strong>Exercise:</strong> write <code>getUsers(url, apiKey)</code> from scratch: fetch GET (cors mode) with <code>X-API-Key</code> header, return <code>response.json()</code>.</p>
+<div class="pierre-diff" data-key="ts7l1" data-file="main.ts"><pre><span class="ctx">async function getUsers(url: string, apiKey: string): Promise&lt;UserProfile[]&gt; &#123;</span>
+<span class="del">-  // ?</span>
+<span class="add">+  const response = await fetch(url, &#123; method: "GET", mode: "cors", headers: &#123; "X-API-Key": apiKey &#125; &#125;);</span>
+<span class="add">+  return response.json();</span></pre></div>
+<p class="result">Run: all 10 users · Submit: PASS</p>
+
+<h2>TS L3 — POST Requests</h2>
+<p><strong>Exercise:</strong> write <code>createUser(apiKey, url, data)</code>: POST (cors) with <code>X-API-Key</code> + <code>Content-Type: application/json</code>, body <code>JSON.stringify(data)</code>, return response JSON.</p>
+<div class="pierre-diff" data-key="ts7l3" data-file="main.ts"><pre><span class="del">-  // ?</span>
+<span class="add">+  const response = await fetch(url, &#123; method: "POST", mode: "cors", headers: &#123;...&#125;, body: JSON.stringify(data) &#125;);</span>
+<span class="add">+  return response.json();</span></pre></div>
+<p class="result">Run: Dan created + listed · Submit: PASS</p>
+
+<h2>TS L5 — Status Code Property</h2>
+<p><strong>Exercise:</strong> finish <code>getUserCode</code> with <code>return response.status</code> (404 for bogus id, 200 for valid).</p>
+<div class="pierre-diff" data-key="ts7l5" data-file="main.ts"><pre><span class="ctx">  &#125;);</span>
+<span class="del">-  // ?</span>
+<span class="add">+  return response.status;</span></pre></div>
+<p class="result">Run: 404 / 200 · Submit: PASS</p>
+
+<h2>TS L6 — PUT</h2>
+<p><strong>Exercise:</strong> implement <code>updateUser</code> (PUT, JSON body, both headers, cors) and <code>getUserById</code> (GET, both headers, cors), each returning <code>response.json()</code>.</p>
+<div class="pierre-diff" data-key="ts7l6" data-file="main.ts"><pre><span class="del">-  // ?  (updateUser)</span>
+<span class="add">+  const response = await fetch(fullURL, &#123; method: "PUT", mode: "cors", headers: &#123;...&#125;, body: JSON.stringify(data) &#125;); return response.json();</span>
+<span class="del">-  // ?  (getUserById)</span>
+<span class="add">+  const response = await fetch(fullURL, &#123; method: "GET", mode: "cors", headers: &#123;...&#125; &#125;); return response.json();</span></pre></div>
+<p class="result">Run: Tim → Dan/Junior Developer · Submit: PASS</p>
+
+<h2>TS L8 — Delete</h2>
+<p><strong>Exercise:</strong> implement <code>deleteUser</code>: await a DELETE fetch (cors, X-API-Key header) to <code>fullURL</code>; no body/return needed.</p>
+<div class="pierre-diff" data-key="ts7l8" data-file="main.ts"><pre><span class="ctx">  const fullURL = `$&#123;baseURL&#125;/$&#123;id&#125;`;</span>
+<span class="del">-  // ?</span>
+<span class="add">+  await fetch(fullURL, &#123; method: "DELETE", mode: "cors", headers: &#123; "X-API-Key": apiKey &#125; &#125;);</span></pre></div>
+<p class="result">Run: Lane deleted from second listing · Submit: PASS (successCount: 1)</p>
+<h2 id="ts-ch8">Chapter 8 — Paths (TypeScript)</h2>
+<p>Quizzes (L2 RESTful APIs, L4 The Documentation of an HTTP Server) answered correctly in the browser.</p>
+
+<h2>TS L1 — URL Paths</h2>
+<p><strong>Exercise:</strong> fix <code>getResources(path)</code> so <code>fullURL</code> is <code>https://api.boot.dev</code> concatenated with the given path.</p>
+<div class="pierre-diff" data-key="ts8l1" data-file="main.ts"><pre><span class="del">-  const fullURL = `https://api.boot.dev`;</span>
+<span class="add">+  const fullURL = `https://api.boot.dev$&#123;path&#125;`;</span></pre></div>
+<p class="result">Run: Projects/Issues/Users listed · Submit: PASS</p>
+
+<h2>TS L3 — URL Query Parameters</h2>
+<p><strong>Exercise:</strong> update <code>getUsers</code>' <code>fullURL</code> with <code>?sort=experience</code>.</p>
+<div class="pierre-diff" data-key="ts8l3" data-file="main.ts"><pre><span class="del">-  const fullURL = `$&#123;url&#125;`;</span>
+<span class="add">+  const fullURL = `$&#123;url&#125;?sort=experience`;</span></pre></div>
+<p class="result">Run: users sorted by experience 1→14 · Submit: PASS</p>
+
+<h2>TS L5 — Multiple Query Parameters</h2>
+<p><strong>Exercise:</strong> complete <code>fetchTasks</code>: map availability Low/Medium/High → limit 1/3/5 via a <code>Record&lt;Availability, number&gt;</code>, append <code>?sort=estimate&amp;limit=N</code>.</p>
+<div class="pierre-diff" data-key="ts8l5" data-file="main.ts"><pre><span class="del">-  // ?</span>
+<span class="add">+  const limits: Record&lt;Availability, number&gt; = &#123; Low: 1, Medium: 3, High: 5 &#125;;</span>
+<span class="add">+  const limit = limits[availability];</span>
+<span class="del">-  const fullURL = `$&#123;baseURL&#125;`;</span>
+<span class="add">+  const fullURL = `$&#123;baseURL&#125;?sort=estimate&amp;limit=$&#123;limit&#125;`;</span></pre></div>
+<p class="result">Run: 1 / 3 / 5 lowest-estimate issues · Submit: PASS (successCount: 1)</p>
+<h2 id="ts-ch9">Chapter 9 — HTTPS (TypeScript)</h2>
+<p>Quiz (L2 Security and Encryption) answered correctly in the browser.</p>
+
+<h2>TS L1 — HTTPS</h2>
+<p><strong>Exercise:</strong> the module-level <code>url</code> is <code>http://…</code>, which <code>safeFetch</code> rejects — change the scheme to <code>https://</code>.</p>
+<div class="pierre-diff" data-key="ts9l1" data-file="main.ts"><pre><span class="del">-const url = "http://api.boot.dev/v1/courses_rest_api/learn-http/users";</span>
+<span class="add">+const url = "https://api.boot.dev/v1/courses_rest_api/learn-http/users";</span></pre></div>
+<p class="result">Run: Tim logged via HTTPS · Submit: PASS</p>
+<h2 id="ts-ch10">Chapter 10 — Runtime Validation (TypeScript)</h2>
+
+<h2>TS L1 — The Runtime Problem</h2>
+<p><strong>Exercise:</strong> hand-written validation — <code>validateIssue(data)</code> must throw unless data is a non-null object with string <code>id</code> and string <code>title</code>; return a clean <code>&#123;id, title&#125;</code> when valid.</p>
+<div class="pierre-diff" data-key="ts10l1" data-file="main.ts"><pre><span class="ctx">export function validateIssue(data: any): JelloIssue &#123;</span>
+<span class="del">-  // ?</span>
+<span class="add">+  if (typeof data !== "object" || data === null) throw …</span>
+<span class="add">+  if (typeof data.id !== "string") throw …</span>
+<span class="add">+  if (typeof data.title !== "string") throw …</span>
+<span class="add">+  return &#123; id: data.id, title: data.title &#125;;</span></pre></div>
+<p class="result">Submit: PASS (8 passed incl. null/undefined rejects)</p>
+
+<h2>TS L2 — Validation Libraries</h2>
+<p><strong>Exercise:</strong> replace the manual checks with a Zod schema: <code>JelloIssueSchema = z.object(&#123; id: z.string(), title: z.string().min(1) &#125;)</code>.</p>
+<div class="pierre-diff" data-key="ts10l2" data-file="main.ts"><pre><span class="del">-export const JelloIssueSchema = // ?</span>
+<span class="add">+export const JelloIssueSchema = z.object(&#123;</span>
+<span class="add">+  id: z.string(),</span>
+<span class="add">+  title: z.string().min(1),</span>
+<span class="add">+&#125;);</span></pre></div>
+<p class="result">Submit: PASS (8 passed)</p>
+
+<h2>TS L3 — Schemas and Type Inference</h2>
+<p><strong>Exercise:</strong> derive <code>JelloIssue</code> via <code>z.infer&lt;typeof JelloIssueSchema&gt;</code>; point <code>fetchJelloIssue</code> at <code>/issues</code>; throw if data isn't an array; parse each item with the schema (unknown keys like <code>estimate</code> are stripped).</p>
+<div class="pierre-diff" data-key="ts10l3" data-file="main.ts"><pre><span class="del">-export type JelloIssue = // ?</span>
+<span class="add">+export type JelloIssue = z.infer&lt;typeof JelloIssueSchema&gt;;</span>
+<span class="ctx">  const res = await fetch("https://api.boot.dev/v1/courses_rest_api/learn-http/projects");</span>
+<span class="add">+→ …/issues (path segment changed)</span>
+<span class="del">-  // ?</span>
+<span class="add">+  if (!Array.isArray(data)) throw new Error("Expected an array of issues");</span>
+<span class="add">+  return data.map((item) =&gt; JelloIssueSchema.parse(item));</span></pre></div>
+<p class="result">Submit: PASS (issues fetched + parsed, estimate stripped)</p>
+
+<h2>TS L4 — Why Validate? (interview chat)</h2>
+<p><strong>Exercise:</strong> interview prompt — <em>“A third-party API sometimes returns inconsistent data… Why can't TypeScript catch these issues? How would runtime validation help?”</em> Answered in the Boots interview chat (types are erased at runtime; JSON arrives untrusted; schema parse/safeParse is the runtime boundary guaranteeing shape). Boots accepted: <em>“Lesson Complete! You've successfully addressed all the points.”</em> — <strong>TypeScript course complete.</strong></p>
+</ReportLayout>

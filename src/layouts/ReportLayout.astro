@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+const { title } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">HTTP Clients Reports</a>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/python/">Python</a>
+    <a href="/go/">Go</a>
+    <a href="/typescript/">TypeScript</a>
+    <a href="/comparison/">Coding comparison</a>
+    <a href="/mcq-differences/">MCQ differences</a>
+  </nav>
+</header>
+<main>
+<slot />
+<p class="layout-footer">Generated from the chapter runs in the browser (Firefox via browse). Diffs rendered with Pierre Diffs (@pierre/diffs 1.7.3, unified style, dark theme).</p>
+</main>
+<script>
+// Lazy Pierre rendering: tokenize/render each diff only when it approaches
+// the viewport (one per animation frame), and download Pierre + diffs.json
+// only on pages that actually contain diffs.
+const containers = [...document.querySelectorAll(".pierre-diff")];
+if (containers.length > 0) {
+  let pierrePromise = null;
+  let diffsPromise = null;
+  const loadPierre = () => (pierrePromise ??= import("@pierre/diffs"));
+  const loadDiffs = () =>
+    (diffsPromise ??= fetch("/diffs.json").then((r) => r.json()));
+
+  const pending = new Set();
+  let scheduled = false;
+
+  async function drain() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(async () => {
+      scheduled = false;
+      const container = pending.values().next().value;
+      if (!container) return;
+      pending.delete(container);
+      try {
+        const [{ DEFAULT_THEMES, DIFFS_TAG_NAME, FileDiff }, diffs] =
+          await Promise.all([loadPierre(), loadDiffs()]);
+        const entry = diffs[container.dataset.key];
+        if (entry) {
+          const viewer = new FileDiff({
+            theme: DEFAULT_THEMES,
+            themeType: "dark",
+            diffStyle: "unified",
+            overflow: "wrap",
+          });
+          const fileContainer = document.createElement(DIFFS_TAG_NAME);
+          container.textContent = "";
+          container.appendChild(fileContainer);
+          const filename = container.dataset.file || "main.py";
+          viewer.render({
+            fileContainer,
+            oldFile: { name: filename, contents: entry.old },
+            newFile: { name: filename, contents: entry.new },
+          });
+        }
+      } catch (err) {
+        console.error("Pierre render failed for", container.dataset.key, err);
+      }
+      if (pending.size > 0) drain();
+    });
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          pending.add(entry.target);
+          observer.unobserve(entry.target);
+        }
+      }
+      if (pending.size > 0) drain();
+    },
+    { rootMargin: "900px 0px" },
+  );
+  for (const container of containers) observer.observe(container);
+}
+</script>
+</body>
+</html>

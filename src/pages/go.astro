@@ -1,0 +1,296 @@
+---
+import ReportLayout from '../layouts/ReportLayout.astro';
+---
+<ReportLayout title="HTTP Clients — Course Reports (Python · Go · TypeScript)">
+<nav class="chapter-nav"><a href="#go-ch1">Ch 1 · Why HTTP?</a><a href="#go-ch2">Ch 2 · JSON</a><a href="#go-ch3">Ch 3 · DNS</a><a href="#go-ch4">Ch 4 · URIs</a><a href="#go-ch5">Ch 5 · Headers</a><a href="#go-ch6">Ch 6 · Methods</a><a href="#go-ch7">Ch 7 · Paths</a><a href="#go-ch8">Ch 8 · HTTPS</a><a href="#go-ch9">Ch 9 · Errors</a><a href="#go-ch10">Ch 10 · cURL</a></nav>
+<h2 id="go-ch1">Chapter 1 — Why HTTP? (Go)</h2>
+<p>Quizzes (L2 HTTP Requests and Responses, L3 HTTP Powers Websites, L5 Using URLs in HTTP, L6 Requests and Responses Quiz, L8 Web Clients, L9 Web Servers) all answered correctly in the browser.</p>
+
+<h2>Go L1 — Communicating on the Web</h2>
+<p><strong>Exercise:</strong> <code>getIssueData()</code> (in readonly <code>http.go</code>) already fetches issues as <code>[]byte</code>; in <code>main.go</code>, convert bytes to string and print it.</p>
+<div class="pierre-diff" data-key="go1l1" data-file="main.go"><pre><span class="ctx">	// Don't edit above this line</span>
+<span class="del">-	// ?</span>
+<span class="add">+	fmt.Println(string(issues))</span></pre></div>
+<p class="result">Run: raw JSON printed · Submit: PASS (successCount: 1)</p>
+
+<h2>Go L4 — HTTP URLs</h2>
+<p><strong>Exercise:</strong> <code>getIssueData</code> now takes a URL but main passes <code>""</code> — pass the <code>issueURL</code> constant instead.</p>
+<div class="pierre-diff" data-key="go1l4" data-file="main.go"><pre><span class="del">-	issues, err := getIssueData("")</span>
+<span class="add">+	issues, err := getIssueData(issueURL)</span></pre></div>
+<p class="result">Run: prettified JSON printed · Submit: PASS (successCount: 1)</p>
+
+<h2>Go L7 — net/http</h2>
+<p><strong>Exercise:</strong> <code>getIssueData</code> in <code>http.go</code> returns the whole <code>http.Response</code> instead of the body bytes — read the body with <code>io.ReadAll</code> and return the <code>[]byte</code>.</p>
+<div class="pierre-diff" data-key="go1l7" data-file="http.go"><pre><span class="ctx">	defer res.Body.Close()</span>
+<span class="del">-	return res, nil</span>
+<span class="add">+	data, err := io.ReadAll(res.Body)</span>
+<span class="add">+	if err != nil &#123;</span>
+<span class="add">+		return nil, fmt.Errorf("error reading response body: %w", err)</span>
+<span class="add">+	&#125;</span>
+<span class="add">+	return data, nil</span></pre></div>
+<p class="result">Run: prettified JSON printed · Submit: PASS (successCount: 1)</p>
+<h2 id="go-ch2">Chapter 2 — JSON (Go)</h2>
+<p>Quizzes (L3 JSON Review, L6 XML, L7 Why Use XML?) all answered correctly in the browser.</p>
+
+<h2>Go L1 — JSON Syntax</h2>
+<p><strong>Exercise:</strong> fill the <code>issueList</code> and <code>userObject</code> backtick string constants with JSON text matching the specified fields/values (tests unmarshal and compare).</p>
+<div class="pierre-diff" data-key="go2l1" data-file="main.go"><pre><span class="ctx">const issueList = `</span>
+<span class="add">+[&#123;"id": 0, "name": "Fix the thing", "estimate": 0.5, "completed": false&#125;,</span>
+<span class="add">+ &#123;"id": 1, "name": "Unstick the widget", "estimate": 30, "completed": false&#125;]</span>
+<span class="del">-const userObject = `</span></pre></div>
+<p class="result">Submit: PASS (2 passed)</p>
+
+<h2>Go L2 — Decoding JSON</h2>
+<p><strong>Exercise:</strong> stream-decode the response body directly into <code>[]Issue</code> with <code>json.NewDecoder(res.Body).Decode(&amp;items)</code>; return nil slice + wrapped error on failure.</p>
+<div class="pierre-diff" data-key="go2l2" data-file="http.go"><pre><span class="del">-	// ?</span>
+<span class="add">+	var items []Issue</span>
+<span class="add">+	decoder := json.NewDecoder(res.Body)</span>
+<span class="add">+	if err := decoder.Decode(&amp;items); err != nil &#123; return nil, fmt.Errorf("error decoding response: %w", err) &#125;</span>
+<span class="add">+	return items, nil</span></pre></div>
+<p class="result">Submit: PASS (3 passed incl. empty-URL nil case)</p>
+
+<h2>Go L4 — Unmarshal JSON</h2>
+<p><strong>Exercise:</strong> same goal, different mechanics: rename <code>getIssueData</code> → <code>getIssues</code> returning <code>[]Issue</code>, read body via <code>io.ReadAll</code>, then <code>json.Unmarshal</code> into a nil <code>[]Issue</code>.</p>
+<div class="pierre-diff" data-key="go2l4" data-file="http.go"><pre><span class="del">-func getIssueData(url string) ([]byte, error) &#123;</span>
+<span class="add">+func getIssues(url string) ([]Issue, error) &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	data, err := io.ReadAll(res.Body)</span>
+<span class="add">+	var issues []Issue</span>
+<span class="add">+	if err := json.Unmarshal(data, &amp;issues); err != nil &#123; return nil, fmt.Errorf("error unmarshalling response: %w", err) &#125;</span>
+<span class="add">+	return issues, nil</span></pre></div>
+<p class="result">Submit: PASS (3 passed)</p>
+
+<h2>Go L5 — Marshal JSON</h2>
+<p><strong>Exercise:</strong> generic <code>marshalAll[T any](items []T) ([][]byte, error)</code>: <code>json.Marshal</code> each item in order, return nil+error on first marshal failure.</p>
+<div class="pierre-diff" data-key="go2l5" data-file="main.go"><pre><span class="ctx">func marshalAll[T any](items []T) ([][]byte, error) &#123;</span>
+<span class="add">+	marshalled := [][]byte&#123;&#125;</span>
+<span class="add">+	for _, item := range items &#123;</span>
+<span class="add">+		b, err := json.Marshal(item)</span>
+<span class="add">+		if err != nil &#123; return nil, err &#125;</span>
+<span class="add">+		marshalled = append(marshalled, b)</span>
+<span class="add">+	&#125;</span>
+<span class="add">+	return marshalled, nil</span></pre></div>
+<p class="result">Submit: PASS (3 passed)</p>
+
+<h2>Go L8 — map[string]interface&#123;&#125;</h2>
+<p><strong>Exercise:</strong> flexible untyped access — <code>getResources</code> decodes into <code>[]map[string]any</code>; <code>logResources</code> formats each pair as <code>Key: %s - Value: %v</code> into a slice, sorts it, prints.</p>
+<div class="pierre-diff" data-key="go2l8" data-file="resources.go"><pre><span class="del">-	// ?</span>
+<span class="add">+	if err := json.NewDecoder(res.Body).Decode(&amp;resources); err != nil &#123;</span>
+<span class="add">+		return nil, fmt.Errorf("error decoding resources: %w", err)</span>
+<span class="add">+	&#125;</span>
+<span class="add">+	return resources, nil</span>
+<span class="ctx">	// logResources:</span>
+<span class="del">-	// ?</span>
+<span class="add">+	for _, resource := range resources &#123;</span>
+<span class="add">+		for key, value := range resource &#123;</span>
+<span class="add">+			formattedStrings = append(formattedStrings, fmt.Sprintf("Key: %s - Value: %v", key, value))</span>
+<span class="add">+		&#125;</span>
+<span class="add">+	&#125;</span></pre></div>
+<p class="result">Run: sorted Key/Value lines for Issue/Project/User · Submit: PASS (successCount: 1)</p>
+<h2 id="go-ch3">Chapter 3 — DNS (Go)</h2>
+<p>Quizzes (L2 Web Addresses Quiz, L4 What Is the Domain Name System?) all answered correctly in the browser.</p>
+
+<h2>Go L1 — Web Addresses</h2>
+<p><strong>Exercise:</strong> <code>getIPAddress</code> currently returns the raw Cloudflare DNS-over-HTTPS body as a string; unmarshal it into the provided <code>DNSResponse</code> struct and return the first Answer's IP (<code>Data</code>), or an error when there are no answers.</p>
+<div class="pierre-diff" data-key="go3l1" data-file="http.go"><pre><span class="ctx">	body, err := io.ReadAll(res.Body)</span>
+<span class="del">-	return string(body), nil</span>
+<span class="add">+	var dnsResp DNSResponse</span>
+<span class="add">+	if err := json.Unmarshal(body, &amp;dnsResp); err != nil &#123; return "", fmt.Errorf("error unmarshalling response: %w", err) &#125;</span>
+<span class="add">+	if len(dnsResp.Answer) == 0 &#123; return "", fmt.Errorf("no answer records found for domain: %s", domain) &#125;</span>
+<span class="add">+	return dnsResp.Answer[0].Data, nil</span></pre></div>
+<p class="result">Submit: PASS (5 passed incl. nonexistent.invalid error case)</p>
+
+<h2>Go L3 — DNS</h2>
+<p><strong>Exercise:</strong> implement <code>getDomainNameFromURL</code>: parse with <code>url.Parse</code>, return any error, otherwise return <code>parsed.Hostname()</code>.</p>
+<div class="pierre-diff" data-key="go3l3" data-file="main.go"><pre><span class="ctx">func getDomainNameFromURL(rawURL string) (string, error) &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	parsedURL, err := url.Parse(rawURL)</span>
+<span class="add">+	if err != nil &#123; return "", err &#125;</span>
+<span class="add">+	return parsedURL.Hostname(), nil</span></pre></div>
+<p class="result">Submit: PASS (3 passed incl. invalid URL error case)</p>
+
+<h2>Go L5 — Subdomains</h2>
+<p><strong>Exercise:</strong> the API lives on the <code>api</code> subdomain — fix the <code>domain</code> constant in <code>const.go</code> from <code>boot.dev</code> to <code>api.boot.dev</code>.</p>
+<div class="pierre-diff" data-key="go3l5" data-file="const.go"><pre><span class="del">-const domain = "boot.dev"</span>
+<span class="add">+const domain = "api.boot.dev"</span></pre></div>
+<p class="result">Run: all 10 issue titles · Submit: PASS (successCount: 1)</p>
+<h2 id="go-ch4">Chapter 4 — URIs (Go)</h2>
+<p>Quizzes (L1 Uniform Resource Identifiers, L3 Further Dissecting a URL, L5 URL Ports, L7 Query Parameters) all answered correctly in the browser.</p>
+
+<h2>Go L2 — Sections of a URL</h2>
+<p><strong>Exercise:</strong> implement <code>newParsedURL</code>: fill every <code>ParsedURL</code> field from <code>url.Parse</code> (Scheme, User.Username()/Password() with nil-user guard, Hostname(), Port(), Path, RawQuery, Fragment); parse errors return the zero struct.</p>
+<div class="pierre-diff" data-key="go4l2" data-file="main.go"><pre><span class="ctx">	return ParsedURL&#123;</span>
+<span class="del">-		protocol: "",</span>
+<span class="del">-		username: "",</span>
+<span class="add">+		protocol: parsedUrl.Scheme,</span>
+<span class="add">+		username: username,</span>
+<span class="add">+		password: password,</span>
+<span class="add">+		hostname: parsedUrl.Hostname(),</span>
+<span class="add">+		port:     parsedUrl.Port(),</span>
+<span class="add">+		pathname: parsedUrl.Path,</span>
+<span class="add">+		search:   parsedUrl.RawQuery,</span>
+<span class="add">+		hash:     parsedUrl.Fragment,</span></pre></div>
+<p class="result">Submit: PASS (4 passed incl. empty/invalid URL zero-struct cases)</p>
+
+<h2>Go L4 — The Protocol</h2>
+<p><strong>Exercise:</strong> implement <code>getMailtoLinkForEmail</code> returning <code>"mailto:" + email</code> (even for empty email).</p>
+<div class="pierre-diff" data-key="go4l4" data-file="main.go"><pre><span class="ctx">func getMailtoLinkForEmail(email string) string &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	return "mailto:" + email</span></pre></div>
+<p class="result">Submit: PASS (4 passed incl. empty email → "mailto:")</p>
+
+<h2>Go L6 — URL Paths</h2>
+<p><strong>Exercise:</strong> point the <code>url</code> constant in <code>const.go</code> at the projects path (<code>…/learn-http/projects</code> instead of <code>…/issues</code>).</p>
+<div class="pierre-diff" data-key="go4l6" data-file="const.go"><pre><span class="del">-const url = "https://api.boot.dev/v1/courses_rest_api/learn-http/issues"</span>
+<span class="add">+const url = "https://api.boot.dev/v1/courses_rest_api/learn-http/projects"</span></pre></div>
+<p class="result">Run: 10 projects listed · Submit: PASS (successCount: 1)</p>
+<h2 id="go-ch5">Chapter 5 — Headers (Go)</h2>
+<p>Quizzes (L2 Using the Browser's Developer Tools, L4 Network Tab Practice) all answered correctly in the browser.</p>
+
+<h2>Go L1 — What Are HTTP Headers?</h2>
+<p><strong>Exercise:</strong> implement <code>getContentType(res *http.Response)</code> returning <code>res.Header.Get("Content-Type")</code> (empty string when missing, via <code>Header.Get</code> semantics).</p>
+<div class="pierre-diff" data-key="go5l1" data-file="main.go"><pre><span class="ctx">func getContentType(res *http.Response) string &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	return res.Header.Get("Content-Type")</span></pre></div>
+<p class="result">Submit: PASS (4 passed incl. missing-header → "")</p>
+
+<h2>Go L3 — Why Are Headers Useful?</h2>
+<p><strong>Exercise:</strong> the final GET uses a freshly generated API key (<code>newApiKey</code>), so it reads a different “account” than the PUT updated. Reuse the original <code>apiKey</code> for the last <code>getProjectResponse</code> call (and drop the extra <code>generateKey()</code> call).</p>
+<div class="pierre-diff" data-key="go5l3" data-file="main.go"><pre><span class="ctx">	fmt.Println("Project updated!")</span>
+<span class="del">-	newApiKey := generateKey()</span>
+<span class="del">-	newProject, err := getProjectResponse(newApiKey, url)</span>
+<span class="add">+	newProject, err := getProjectResponse(apiKey, url)</span></pre></div>
+<p class="result">Run: Roadmap 2024/7 → 2025/1 · Submit: PASS (successCount: 1)</p>
+<h2 id="go-ch6">Chapter 6 — Methods (Go)</h2>
+<p>Quizzes (L2 Why Use HTTP Methods?, L4 Status Codes, L7 Patch vs. PUT) all answered correctly in the browser.</p>
+
+<h2>Go L1 — HTTP Methods - GET</h2>
+<p><strong>Exercise:</strong> write <code>getUsers(url)</code> from scratch: <code>http.Get</code>, stream-decode JSON into <code>[]User</code>, return it.</p>
+<div class="pierre-diff" data-key="go6l1" data-file="http.go"><pre><span class="ctx">func getUsers(url string) ([]User, error) &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	res, err := http.Get(url)</span>
+<span class="add">+	defer res.Body.Close()</span>
+<span class="add">+	var users []User</span>
+<span class="add">+	decoder := json.NewDecoder(res.Body)</span>
+<span class="add">+	if err := decoder.Decode(&amp;users); err != nil &#123; return nil, err &#125;</span>
+<span class="add">+	return users, nil</span></pre></div>
+<p class="result">Run: all 10 users listed · Submit: PASS</p>
+
+<h2>Go L3 — POST Requests</h2>
+<p><strong>Exercise:</strong> write <code>createUser(url, apiKey, data)</code>: marshal data, POST via <code>http.NewRequest</code> + <code>bytes.NewBuffer</code>, set <code>Content-Type</code> and <code>X-API-Key</code> headers, decode and return the created <code>User</code>.</p>
+<div class="pierre-diff" data-key="go6l3" data-file="http.go"><pre><span class="ctx">func createUser(url, apiKey string, data User) (User, error) &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	jsonData, err := json.Marshal(data)</span>
+<span class="add">+	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))</span>
+<span class="add">+	req.Header.Set("Content-Type", "application/json")</span>
+<span class="add">+	req.Header.Set("X-API-Key", apiKey)</span>
+<span class="add">+	res, err := http.DefaultClient.Do(req)</span>
+<span class="add">+	var createdUser User; decode; return createdUser, nil</span></pre></div>
+<p class="result">Run: Dan created + listed · Submit: PASS</p>
+
+<h2>Go L5 — Status Code Property</h2>
+<p><strong>Exercise:</strong> finish <code>getUserCode</code> by returning <code>res.StatusCode</code> (test expects 200 for a valid id, 404 for a bogus one).</p>
+<div class="pierre-diff" data-key="go6l5" data-file="main.go"><pre><span class="ctx">	defer res.Body.Close()</span>
+<span class="del">-	// ?</span>
+<span class="add">+	return res.StatusCode</span></pre></div>
+<p class="result">Submit: PASS (2 passed incl. 404 case)</p>
+
+<h2>Go L6 — HTTP PUT</h2>
+<p><strong>Exercise:</strong> implement <code>updateUser</code> (PUT with marshaled body + both headers, decode/return updated User) and <code>getUserById</code> (GET with X-API-Key, decode/return User). Driver turns Tim into Allan/Senior Backend Developer.</p>
+<div class="pierre-diff" data-key="go6l6" data-file="http.go"><pre><span class="ctx">func updateUser(baseURL, id, apiKey string, data User) (User, error) &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	jsonData, err := json.Marshal(data)</span>
+<span class="add">+	req, err := http.NewRequest("PUT", fullURL, bytes.NewBuffer(jsonData))</span>
+<span class="add">+	req.Header.Set("Content-Type", "application/json"); req.Header.Set("X-API-Key", apiKey)</span>
+<span class="add">+	res, err := http.DefaultClient.Do(req); decode; return updatedUser, nil</span>
+<span class="ctx">func getUserById(baseURL, id, apiKey string) (User, error) &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	req, err := http.NewRequest("GET", fullURL, nil); X-API-Key header; Do; decode; return user, nil</span></pre></div>
+<p class="result">Run: Tim → Allan/Senior Backend Developer · Submit: PASS</p>
+
+<h2>Go L8 — Delete</h2>
+<p><strong>Exercise:</strong> implement <code>deleteUser</code>: DELETE request with <code>X-API-Key</code> header; return an error when the status code is non-2xx, else nil.</p>
+<div class="pierre-diff" data-key="go6l8" data-file="http.go"><pre><span class="ctx">	fullURL := baseURL + "/" + id</span>
+<span class="del">-	// ?</span>
+<span class="add">+	req, err := http.NewRequest("DELETE", fullURL, nil)</span>
+<span class="add">+	req.Header.Set("X-API-Key", apiKey)</span>
+<span class="add">+	res, err := http.DefaultClient.Do(req)</span>
+<span class="add">+	if res.StatusCode &lt; 200 || res.StatusCode &gt;= 300 &#123; return fmt.Errorf("unexpected status code: %d", res.StatusCode) &#125;</span>
+<span class="add">+	return nil</span></pre></div>
+<p class="result">Run: Lane deleted from second listing · Submit: PASS (successCount: 1)</p>
+<h2 id="go-ch7">Chapter 7 — Paths (Go)</h2>
+<p>Quizzes (L2 RESTful APIs, L4 The Documentation of an HTTP Server) all answered correctly in the browser.</p>
+
+<h2>Go L1 — URL Paths</h2>
+<p><strong>Exercise:</strong> fix <code>getResources(path)</code> so <code>fullURL</code> is the base <code>https://api.boot.dev</code> concatenated with the given path.</p>
+<div class="pierre-diff" data-key="go7l1" data-file="http.go"><pre><span class="del">-	fullURL := "https://api.boot.dev"</span>
+<span class="add">+	fullURL := "https://api.boot.dev" + path</span></pre></div>
+<p class="result">Run: Projects/Issues/Users listed · Submit: PASS</p>
+
+<h2>Go L3 — URL Query Parameters</h2>
+<p><strong>Exercise:</strong> update <code>getUsers</code>' <code>fullURL</code> with <code>?sort=experience</code> so users return sorted by experience.</p>
+<div class="pierre-diff" data-key="go7l3" data-file="http.go"><pre><span class="del">-	fullURL := url</span>
+<span class="add">+	fullURL := url + "?sort=experience"</span></pre></div>
+<p class="result">Run: users sorted by experience 1→14 · Submit: PASS</p>
+
+<h2>Go L5 — Multiple Query Parameters</h2>
+<p><strong>Exercise:</strong> complete <code>fetchTasks</code>: map availability Low/Medium/High → limit 1/3/5 and append <code>?sort=estimate&amp;limit=N</code> to the base URL.</p>
+<div class="pierre-diff" data-key="go7l5" data-file="main.go"><pre><span class="ctx">func fetchTasks(baseURL, availability string) []Issue &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	limits := map[string]int&#123;"Low": 1, "Medium": 3, "High": 5&#125;</span>
+<span class="add">+	limit, ok := limits[availability]; if !ok &#123; limit = 3 &#125;</span>
+<span class="del">-	fullURL := baseURL</span>
+<span class="add">+	fullURL := fmt.Sprintf("%s?sort=estimate&amp;limit=%d", baseURL, limit)</span></pre></div>
+<p class="result">Submit: PASS (3 passed; first attempt failed on an HTML-escaped &amp;amp; in the query string — plain &amp; fixed it)</p>
+<h2 id="go-ch8">Chapter 8 — HTTPS (Go)</h2>
+<p>Quiz (L2 Security and Encryption) answered correctly in the browser.</p>
+
+<h2>Go L1 — HTTPS</h2>
+<p><strong>Exercise:</strong> the <code>URL</code> constant in <code>const.go</code> uses <code>http://</code>, which <code>errIfNotHTTPS</code> rejects — change the scheme to <code>https://</code>.</p>
+<div class="pierre-diff" data-key="go8l1" data-file="const.go"><pre><span class="del">-const URL = "http://api.boot.dev/v1/courses_rest_api/learn-http/users"</span>
+<span class="add">+const URL = "https://api.boot.dev/v1/courses_rest_api/learn-http/users"</span></pre></div>
+<p class="result">Run: Tim logged via HTTPS · Submit: PASS</p>
+<h2 id="go-ch9">Chapter 9 — Errors (Go)</h2>
+<p>Quiz (L2 Bugs vs. Errors) answered correctly in the browser.</p>
+
+<h2>Go L1 — Handling Errors</h2>
+<p><strong>Exercise:</strong> implement <code>fetchData(url) (int, error)</code>: network error → <code>0, fmt.Errorf("network error: %v", err)</code>; non-200 → <code>res.StatusCode, fmt.Errorf("non-OK HTTP status: %s", res.Status)</code>; success → <code>res.StatusCode, nil</code>.</p>
+<div class="pierre-diff" data-key="go9l1" data-file="main.go"><pre><span class="ctx">func fetchData(url string) (int, error) &#123;</span>
+<span class="del">-	// ?</span>
+<span class="add">+	res, err := http.Get(url)</span>
+<span class="add">+	if err != nil &#123; return 0, fmt.Errorf("network error: %v", err) &#125;</span>
+<span class="add">+	defer res.Body.Close()</span>
+<span class="add">+	if res.StatusCode != 200 &#123; return res.StatusCode, fmt.Errorf("non-OK HTTP status: %s", res.Status) &#125;</span>
+<span class="add">+	return res.StatusCode, nil</span></pre></div>
+<p class="result">Submit: PASS (4 passed incl. exact error-string cases)</p>
+<h2 id="go-ch10">Chapter 10 — cURL (Go)</h2>
+<p>All five lessons are terminal/CLI lessons (submitted via the Boot.dev CLI from the shell, not the browser editor). curl 8.23.0 and jq 1.8.2 were already installed, so L1/L4 were verification-only submissions.</p>
+
+<h2>Go L1 — Install cURL</h2>
+<p><strong>Exercise:</strong> verify curl is present (<code>curl --version</code> exit 0). Submitted via <code>bootdev run -s</code>.</p>
+<pre>curl --version   # curl 8.23.0</pre>
+<p class="result">Submit: PASS</p>
+
+<h2>Go L2 — cURL Basics</h2>
+<p><strong>Exercise:</strong> GET the issues endpoint and redirect the response to <code>/tmp/issues.json</code> (checked for the first two issue titles).</p>
+<pre>curl -s "https://api.boot.dev/v1/courses_rest_api/learn-http/issues" &gt; /tmp/issues.json</pre>
+<p class="result">Submit: PASS</p>
+
+<h2>Go L3 — cURL POST Request</h2>
+<p><strong>Exercise:</strong> POST a new user (Dan, QA Job Safety) as JSON and redirect the response to <code>/tmp/user.json</code> (checked for role, experience 2, remote true).</p>
+<pre>curl -s -X POST -H "Content-Type: application/json" \
+  -d '&#123;"role":"QA Job Safety","experience":2,"remote":true,"user":&#123;"name":"Dan","location":"NOR","age":29&#125;&#125;' \
+  "https://api.boot.dev/v1/courses_rest_api/learn-http/users" &gt; /tmp/user.json</pre>
+<p class="result">Submit: PASS (created user id 83472eda…)</p>
+
+<h2>Go L4 — Install jq</h2>
+<p><strong>Exercise:</strong> verify jq is present (<code>jq --version</code> exit 0). Submitted via <code>bootdev run -s</code>.</p>
+<pre>jq --version   # jq-1.8.2</pre>
+<p class="result">Submit: PASS</p>
+
+<h2>Go L5 — jq Basics</h2>
+<p><strong>Exercise:</strong> extract all issue titles, then all estimates, from the issues endpoint into <code>/tmp/issue_info.txt</code>.</p>
+<pre>curl -s "https://api.boot.dev/v1/courses_rest_api/learn-http/issues" | jq -r '.[].title' &gt; /tmp/issue_info.txt
+curl -s "https://api.boot.dev/v1/courses_rest_api/learn-http/issues" | jq -r '.[].estimate' &gt;&gt; /tmp/issue_info.txt</pre>
+<p class="result">Submit: PASS (+237 XP)</p>
+</ReportLayout>
