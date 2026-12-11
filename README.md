@@ -47,7 +47,10 @@ npm run dev       # Astro dev server with HMR
   `IntersectionObserver` loader that downloads Pierre + `diffs.json` only on
   pages containing diffs, and only tokenizes/renders a diff when it scrolls
   within ~900 px of the viewport (one render per animation frame). Until
-  then, each diff shows a lightweight plain-`<pre>` fallback.
+  then, each diff shows a lightweight plain-`<pre>` fallback. Each rendered
+  diff also gets a small toolbar — split/unified view, wrap/scroll, and
+  expand/collapse all context — which re-renders it with new Pierre options
+  via `FileDiff.setOptions()` + `rerender()`.
 - Python Chapters 1–6 were completed interactively before this report
   existed, so their diffs are reconstructed from the Boot.dev starter files
   by applying the required fix (verified against each lesson's tests /

@@ -119,3 +119,7 @@
   .tag-unique { color: #c4b5ff; background: rgba(146,110,255,.12); border-color: rgba(146,110,255,.40); }
 
   table td:last-child { min-width: 165px; }
+  .diff-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding: .45rem .6rem; background: #10151d; border-bottom: 1px solid var(--border); }
+  .diff-toolbar button { font: inherit; font-size: .8rem; font-weight: 550; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: .22rem .7rem; cursor: pointer; }
+  .diff-toolbar button:hover { border-color: rgba(124,164,255,.55); }
+  .diff-toolbar button[aria-pressed="true"] { background: rgba(124,164,255,.18); border-color: rgba(124,164,255,.55); color: #cfe5ff; }

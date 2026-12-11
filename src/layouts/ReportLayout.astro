@@ -52,14 +52,69 @@ if (containers.length > 0) {
           await Promise.all([loadPierre(), loadDiffs()]);
         const entry = diffs[container.dataset.key];
         if (entry) {
-          const viewer = new FileDiff({
-            theme: DEFAULT_THEMES,
-            themeType: "dark",
+          const state = {
             diffStyle: "unified",
             overflow: "wrap",
+            expandUnchanged: false,
+          };
+          const fullOptions = () => ({
+            theme: DEFAULT_THEMES,
+            themeType: "dark",
+            diffStyle: state.diffStyle,
+            overflow: state.overflow,
+            expandUnchanged: state.expandUnchanged,
           });
+          const viewer = new FileDiff(fullOptions());
           const fileContainer = document.createElement(DIFFS_TAG_NAME);
+
+          const toolbar = document.createElement("div");
+          toolbar.className = "diff-toolbar";
+          toolbar.innerHTML =
+            '<button type="button" data-action="split" aria-pressed="false">Split view</button>' +
+            '<button type="button" data-action="wrap" aria-pressed="false">Scroll horizontally</button>' +
+            '<button type="button" data-action="expand" aria-pressed="false">Expand all context</button>';
+          const [splitBtn, wrapBtn, expandBtn] = toolbar.querySelectorAll("button");
+          const syncButtons = () => {
+            splitBtn.textContent =
+              state.diffStyle === "split" ? "Unified view" : "Split view";
+            splitBtn.setAttribute(
+              "aria-pressed",
+              String(state.diffStyle === "split"),
+            );
+            wrapBtn.textContent =
+              state.overflow === "wrap" ? "Scroll horizontally" : "Wrap lines";
+            wrapBtn.setAttribute(
+              "aria-pressed",
+              String(state.overflow === "scroll"),
+            );
+            expandBtn.textContent = state.expandUnchanged
+              ? "Collapse context"
+              : "Expand all context";
+            expandBtn.setAttribute(
+              "aria-pressed",
+              String(state.expandUnchanged),
+            );
+          };
+          toolbar.addEventListener("click", (event) => {
+            const action = event.target?.dataset?.action;
+            if (action === "split") {
+              state.diffStyle =
+                state.diffStyle === "split" ? "unified" : "split";
+            } else if (action === "wrap") {
+              state.overflow = state.overflow === "wrap" ? "scroll" : "wrap";
+            } else if (action === "expand") {
+              state.expandUnchanged = !state.expandUnchanged;
+            } else {
+              return;
+            }
+            syncButtons();
+            viewer.setOptions(fullOptions());
+            viewer.rerender();
+          });
+          syncButtons();
+
           container.textContent = "";
+          container.appendChild(toolbar);
           container.appendChild(fileContainer);
           const filename = container.dataset.file || "main.py";
           viewer.render({
